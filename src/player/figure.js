@@ -40,15 +40,18 @@ function fingers(table) {
   return tips
 }
 
-// Rook's face: the scan's skull lifted and widened, and each eye socket
-// smoothed into one convex surface for the painted eye (features.js).
+// Rook's face: a tapered melon-seed oval, narrower at the jaw and chin,
+// with each eye socket smoothed into one convex surface for the painted eye
+// (features.js).
 export function sculpt(p,n,weights) {
   const {x,y,z} = p
   const skull = smooth(1500,1555,y)
-  if(y<1485) p.x=max(-61,min(61,x))
-  p.x *= mix(.92,1.14,smooth(1512,1605,y))
-  p.y += .103*(y-1512)*skull
-  p.z = max(z,-44-31*smooth(1510,1635,y))*(1+.063*skull)
+  if(y<1490) p.x=max(-44,min(44,x))
+  p.x *= mix(1.0,.97,smooth(1512,1605,y))
+  const taper=smooth(1598,1502,y)*(1-.45*smooth(1496,1468,y))
+  p.x *= 1-.125*taper-.025*taper*taper
+  p.y += .045*(y-1512)*skull
+  p.z = max(z,-44-31*smooth(1510,1635,y))*(1+.040*skull)
   // Reshape the eye socket as one convex drawing surface. The scan's
   // tiny eyelid cut is hidden under the new, considerably larger eye.
   const ex = abs(x)-29, ey = y-1615
@@ -71,7 +74,7 @@ export function sculpt(p,n,weights) {
 // rest of the silhouette is re-cut. Never interpolate a shader id across a seam.
 // A person may shade their face by place (`shade(p)` gives the colour at a
 // drawn point), e.g. a shadow of stubble; otherwise it is one flat skin.
-export function figure(table, {face = sculpt, skin = 0xb95841, shade} = {}) {
+export function figure(table, {face = sculpt, skin = 0xeac1a1, shade} = {}) {
   const {source,put,tri,vertex} = table
   const {index,attributes:{uv,normal,skinIndex,skinWeight}} = source.geometry
   const count = uv.count

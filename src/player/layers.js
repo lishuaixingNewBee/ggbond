@@ -30,11 +30,12 @@ const recolour = hex => {
 export function depth(uniforms) {
   return new T.ShaderMaterial({
     name:'Rook silhouette', side:T.DoubleSide, uniforms, colorWrite:false,
-    vertexShader:vertex, fragmentShader:'void main(){ gl_FragColor=vec4(1.); }'
+    vertexShader:vertex, fragmentShader:'varying float piece; void main(){ if(abs(piece-2.)<.5) discard; gl_FragColor=vec4(1.); }'
   })
 }
 
 const common = /* glsl */`
+varying float piece;
 uniform float wind, time, paint, lit, night;
 varying float pocket;
 uniform vec3 sun, flow, curlLag, recognition;
@@ -53,6 +54,7 @@ attribute float occlusion;
 #include <skinning_pars_vertex>
 void main(){
   swatch=pigment;
+  piece=pigment.w;
   pocket=occlusion;
   rest=position*1000.;
   mark=brush.xy;
