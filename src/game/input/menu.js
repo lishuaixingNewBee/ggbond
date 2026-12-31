@@ -86,6 +86,7 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
           ${button('board','排行榜','trophy','Tab')}
           ${tile('map','地图','map')}
           ${tile('controls','操作指南','keys')}
+          ${tile('radio','直播电台','radio')}
           ${button('reset','重新开始','reset','R')}
         </div>
         <div class="actions make">

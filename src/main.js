@@ -36,7 +36,9 @@ import {earlyMode} from './island/perf/early.js'
 import {courseButton,mapPanel} from './game/live.js'
 import {controlsPanel} from './game/input/guide.js'
 import {communityPanel,openingLine} from './game/input/community.js'
+import {radioPanel} from './radio/panel.js'
 import {citySigns} from './world/city-signs.js'
+import {loadStoreMarks} from './world/store-marks.js'
 import {dancer} from './game/dances.js'
 import {atlas} from './game/routes/atlas.js'
 import {door} from './game/routes/plot.js'
@@ -48,6 +50,9 @@ const dial=document.getElementById('dawn-progress')
 const message=document.getElementById('dawn-message')
 const percent=document.getElementById('dawn-percent')
 const stageLine=document.getElementById('dawn-stage')
+screen.dataset.boot='game'
+screen.querySelector('button').hidden=true
+const storeMarks=loadStoreMarks()
 const params=new URLSearchParams(location.search)
 const proof=__CAPTURE__&&params.has('proof')
 // The capture target can also run the real loop and menus, to test them step by step.
@@ -192,8 +197,6 @@ function fastest(){
 
 function realtime(ctx,game,wardrobe){
   const assist=cameraAssist(),pulse=haptics(),sense=lookSettings()
-  // Audio is on by default. Browsers let them start on the first key or tap.
-  for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,()=>{sound.start()},{capture:true})
   // Both records carry the look played in: three short ids, nothing more.
   const looking=()=>lookOf(wardrobe)
   const stats=playStats(looking)
@@ -237,7 +240,7 @@ function realtime(ctx,game,wardrobe){
     },
     quality(){gfx.cycle();sync()},
     toggleSound(){sound.toggle();sync()},
-    toggleMusic(){sound.toggleMusic();sync()},
+    toggleMusic(){sound.toggleMusic();radio.autoplay();sync()},
     assist,
     sense,
     haptics:pulse,
@@ -309,6 +312,14 @@ function realtime(ctx,game,wardrobe){
   }
   const ui=controls(canvas,actions)
   sound.soundtrack(true)
+  const radio=radioPanel(sound,sync,()=>page('radio'))
+  ui.menu.offer(radio.page,'radio')
+  // Browsers grant audio playback on a key or a tap. Touch activation
+  // arrives on release; mouse activation can start on press.
+  for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,event=>{
+    sound.start()
+    if(event.isTrusted&&!(type==='pointerdown'&&event.pointerType!=='mouse'))radio.autoplay()
+  },{capture:true})
   // The Character panel, offered to the pause menu: a person, an outfit or a
   // rope color applies at once, on the figure behind it.
   // The player's name, the leaderboard's, is its first section: changed
@@ -490,6 +501,7 @@ function realtime(ctx,game,wardrobe){
     sync()
   }
   function sync(){
+    radio.sync()
     ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,
       boundary:game.motor.action.boundary,quality:quality.mode,board:board.available})
     sound.update(game.listen())
@@ -499,6 +511,7 @@ function realtime(ctx,game,wardrobe){
 
   addEventListener('resize',()=>{resize=true})
   document.addEventListener('visibilitychange',()=>{
+    radio.sync()
     lastStep=prev=performance.now()
     pending=0
     pace.reset()
@@ -753,7 +766,7 @@ async function start(){
   await checkpoint()
   ctx.early=early
   report?.phase('city')
-  const build=await builder
+  const [build]=await Promise.all([builder,storeMarks])
   await build(ctx,async n=>{
     built=.06+n*.60
     progress(built+downloaded)

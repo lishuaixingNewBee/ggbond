@@ -93,14 +93,11 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
   text-shadow:-2px 1.5px #a3395e,0 3px 18px #110e23;
 }
 #dawn-percent{margin-top:.55em;font:italic 800 20px/1 'Barlow Condensed',sans-serif;color:#ffcc8d;font-variant-numeric:tabular-nums}
-#dawn:not([data-type]) :is(#dawn-title,#dawn-percent){visibility:hidden}
-#dawn[data-type="plain"] :is(#dawn-title,#dawn-percent){font-family:'Arial Narrow',sans-serif;font-stretch:condensed}
 #dawn.error #dawn-percent{display:none}
 /* The stage of the loading, under the percentage and well clear of the
    credit below it. Its line keeps its height, written or empty, so nothing
    moves as the words change. */
 #dawn-stage{margin:.45em 0 .9em;height:1.45em;font-size:14px;line-height:1.45;white-space:nowrap;color:#ffe5d6;text-align:center;text-shadow:0 2px 8px #1a1127}
-#dawn:not([data-type]) #dawn-stage{visibility:hidden}
 #dawn.error #dawn-stage{display:none}
 #dawn button{font:inherit;border:none;background:#ffce94;color:#18152f;cursor:pointer;padding:.34em 1em;margin:.8em}
 #dawn.error #dawn-progress{visibility:hidden}

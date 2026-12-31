@@ -15,8 +15,8 @@ const order = text => [...text.matchAll(/<button\b([^>]*)>/g)].map(([,attrs])=>
   attrs.match(/data-do="([^"]+)"/)?.[1] || attrs.match(/data-panel="([^"]+)"/)?.[1] || attrs.match(/class="([^"]+)"/)?.[1])
 const between = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)))
 
-test('the card reads: Resume, the five tiles, the settings, then the stub with Get Updates and the links',()=>{
-  assert.deepEqual(order(html),['resume','entry','board','map','controls','reset','maker','leaveCourse',...SETTINGS.map(s=>s.do),'follow','support'])
+test('the card reads: Resume, the menu tiles, the settings, then the stub with Get Updates and the links',()=>{
+  assert.deepEqual(order(html),['resume','entry','board','map','controls','radio','reset','maker','leaveCourse',...SETTINGS.map(s=>s.do),'follow','support'])
   const at = needle => html.indexOf(needle)
   assert(at('<header>') < at('class="actions"'))
   assert(at('class="actions"') < at('class="settings"'))
@@ -30,12 +30,12 @@ test('the card reads: Resume, the five tiles, the settings, then the stub with G
   // The tiles' names, in order: Account (once Character), the
   // Leaderboard, Map (once the course list), Controls and Restart.
   const tiles = between(html,'class="actions"','class="actions make"')
-  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['账号与装扮','排行榜','地图','操作指南','重新开始'])
+  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['账号与装扮','排行榜','地图','操作指南','直播电台','重新开始'])
   // Restart and the Leaderboard have their keys.
   assert.match(tiles,/data-do="reset"[^>]*aria-keyshortcuts="R"[\s\S]*<span>重新开始<\/span><kbd>R<\/kbd>/)
   assert.match(tiles,/data-do="board"[^>]*aria-keyshortcuts="Tab"[\s\S]*<span>排行榜<\/span><kbd>Tab<\/kbd>/)
   // The three pages open as the game offers them.
-  for (const page of ['entry','map','controls'])
+  for (const page of ['entry','map','controls','radio'])
     assert.match(tiles,new RegExp('<button data-panel="'+page+'" type="button" aria-haspopup="dialog" hidden>'),page)
   // Under them, a row hidden until a course gives it something: Back to
   // builder in a test run, the way out of a linked course, its page.

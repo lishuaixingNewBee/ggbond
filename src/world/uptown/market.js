@@ -34,6 +34,21 @@ function returns(b,x,y,w,h,z,m,back=0) {
   b.quad([c,y,z],[c,y,back],[c,y+h,back],[c,y+h,z],m)
 }
 
+// Keep the printable centre at the atlas tile's aspect ratio. On wide
+// storefronts the plain ends extend to the wall without widening the logo.
+function brandFace(b,{x,w,h,depth,top,fold,sign},mat,uv) {
+  const y=h+(fold?.16:0), z=fold?.11:depth
+  const aspect=(sign>=shops.length?360:sign<6?680:544)/80
+  const half=Math.min(w/2,(top-y)*aspect/2)
+  const left=x-w/2, right=x+w/2, a=x-half, c=x+half
+  const face=(l,r,coords)=>b.quad([l,y,depth],[r,y,depth],[r,top,z],[l,top,z],mat,coords)
+  if(a>left){
+    face(left,a,[uv[0],uv[0],uv[3],uv[3]])
+    face(c,right,[uv[1],uv[1],uv[2],uv[2]])
+  }
+  face(a,c,uv)
+}
+
 function pier(b,x,y,w,h,z,m) {
   front(b,x,y,z,w,h,m)
   returns(b,x,y,w,h,z,m)
@@ -60,7 +75,9 @@ function pictures(b,unit,a) {
   if(sign===undefined)return
   const l=x-w/2,r=x+w/2
   const mat={kind:fold?'cloth':'paint',color:tint,glow}
-  if(fold) {
+  if(unit.hood.branded) {
+    brandFace(b,unit.hood,mat,a.signs[sign])
+  } else if(fold) {
     b.quad([l,h+.16,z],[r,h+.16,z],[r,t,.11],[l,t,.11],mat,a.signs[sign])
   } else {
     front(b,x,h,z,w,t-h,mat,a.signs[sign])

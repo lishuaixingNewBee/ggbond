@@ -46,6 +46,6 @@
   "assets": {
     "directory": "./out/edge",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index*", "/scene/*", "/play*", "/vitals", "/race/*"]
+    "run_worker_first": ["/", "/index*", "/scene/*", "/play*", "/vitals", "/race/*", "/radio/*"]
   }
 }

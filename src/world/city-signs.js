@@ -2,6 +2,7 @@ import { CanvasTexture, FrontSide } from 'three'
 import { Batch, rng } from './batch.js'
 import { directory, names, siteName } from './city-directory.js'
 import { stampTexture } from './uptown/summit/stamp.js'
+import { storeLockup } from './store-marks.js'
 
 const logos = {
   tencent:new URL('../../art/landmarks/tencent.webp',import.meta.url).href,
@@ -77,8 +78,13 @@ function enamel(brand,image,hospitalName) {
   c.textAlign = 'center'
   c.textBaseline = 'middle'
   c.fillStyle = edge
-  const icon = image || brand === 'byte'
-  c.fillText(label,brand === 'byte' ? 422 : icon ? 580 : 384,96,icon ? 310 : 690)
+  if (brand==='shop') {
+    const x=storeLockup(c,brand,{width:768,y:93,size:122,label:300,gap:25})
+    c.fillText(label,x,96,300)
+  } else {
+    const icon = image || brand === 'byte'
+    c.fillText(label,brand === 'byte' ? 422 : icon ? 580 : 384,96,icon ? 310 : 690)
+  }
   return new CanvasTexture(page)
 }
 
@@ -206,7 +212,8 @@ export async function citySigns(ctx,city) {
     const batches = [hardware,types.get(brand)]
     const nx = Math.sin(yaw), nz = Math.cos(yaw)
     const shop = brand === 'shop', h = shop ? 1.38 : 3.05
-    put(batches,item,{x:gx+nx*.85,y:street+(shop ? 3.8 : 5.45),z:gz+nz*.85,yaw,
+    const offset=shop ? 1.05 : .85
+    put(batches,item,{x:gx+nx*offset,y:street+(shop ? 4.5 : 5.45),z:gz+nz*offset,yaw,
       w:Math.min(front*.83,shop ? 9.1 : brand==='hospital' ? 22 : 13.8),h,depth:1.38})
     if (top != null) {
       if (!sides.has(brand)) sides.set(brand,new Batch())

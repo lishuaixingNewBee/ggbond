@@ -1,5 +1,5 @@
 import {rng} from '../../batch.js'
-import {shops, trades, folds, marquee} from './merchants.js'
+import {shops, trades, folds, marquee, groceryTenants} from './merchants.js'
 import {drinkSign, drinkSigns} from '../../drink-signs.js'
 
 const ink = 0x343344
@@ -69,10 +69,12 @@ function counter(f,businesses,a,w,tenant,p,random) {
   const lining=night?p.dark:fold?pick([base,base,...cloth]):pick([p.dark,base,p.frame])
   const s=w*.5, x=a+s
   const cafe=i===6||i===19
-  const brand=cafe ? drinkSign(f.seed+Math.round(x*512)) : -1
+  const brand=cafe ? drinkSign(f.seed+Math.round(x*512),{smallCity:true}) : -1
+  const branded=brand>=0||groceryTenants.has(i)
   const hood={x,w:w-.06,h,fold,depth,night,sign:brand<0 ? i : shops.length+brand,
-    tint:brand<0 ? tint : 0xffffff,lining:drinkSigns[brand]?.ground ?? lining,
+    branded,tint:branded ? 0xffffff : tint,lining:drinkSigns[brand]?.ground ?? lining,
     top:night?4.18:4.02+random()*.2, glow:night?-1.46:fold?.14+random()*.24:-.55-random()*.4}
+  if(branded)hood.glow=.22
   const sw=night?2.26:1.6+random()*.22
   const head=night||fold?h+.09:h+.02
   const sill=night?.31:.34+random()*.20

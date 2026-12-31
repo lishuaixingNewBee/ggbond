@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { directory, siteColour, siteName } from '../src/world/city-directory.js'
 import { lots } from '../src/world/uptown/plan.js'
+import { locate } from '../src/world/uptown/marks/layout.js'
 import { layout } from '../src/world/uptown/market/layout.js'
 import { frontageStyle, shops } from '../src/world/uptown/market/merchants.js'
 import { drinkSigns } from '../src/world/drink-signs.js'
@@ -31,8 +32,10 @@ test('each city lists its own hospital under its own name',()=>{
   }
 })
 
-test('Sunset samples both drink brands from cafe frontages and keeps other cafes',()=>{
-  const ground=lots().filter(lot=>lot.ground)
+test('Sunset pins match the storefronts after reserving façades for signs',()=>{
+  const parcels=lots()
+  locate(parcels)
+  const ground=parcels.filter(lot=>lot.ground)
   const businesses=shops.map(()=>[])
   for (const lot of ground) for (const face of lot.faces) {
     if (face.tenant) businesses[shops.findIndex(([name])=>name===face.tenant)]?.push(face)

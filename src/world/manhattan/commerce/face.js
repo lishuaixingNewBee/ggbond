@@ -72,7 +72,10 @@ function loading(b,q) {
 
 export function title(b,q,half,y,z,t,d) {
   const h=Math.hypot(t-y,d-z)
-  const margin=Math.min(0,.5-Math.min(.89,half/(h*7.5)))
+  // The two full-colour cells are 4:1. Their shader extends the edge paint
+  // on wide faces, keeping the logo and name together at the centre.
+  const branded=q.label===6||q.label===7
+  const margin=branded?Math.min(0,.5-half/(h*4)):Math.min(0,.5-Math.min(.89,half/(h*7.5)))
   b.quad([-half,y,z],[half,y,z],[half,t,d],[-half,t,d],
     {kind:3,color:q.ink[0],ao:1+q.label+96*paints.indexOf(q.ink),glow:q.lit?.012:0},
     [[margin,0],[1-margin,0],[1-margin,1],[margin,1]])

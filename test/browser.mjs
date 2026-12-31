@@ -563,7 +563,7 @@ async function visit(touch){
     // followed the bar to the end.
     assert.equal(await page.evaluate(()=>qa.percent),undefined,'The percentage parted from the bar')
     assert.equal(await page.locator('#dawn-percent').textContent(),'100%')
-    assert.equal(await page.locator('#dawn').getAttribute('data-type'),'ready')
+    assert.equal(await page.locator('#dawn').getAttribute('data-boot'),'game')
     assert.equal(await page.locator('#poster,#open-full').count(),0,'Poster or full-game link shown outside a frame')
     assert.equal(await page.locator('a[href]:not(.credit a,.renderboy,.radio-site a),img,.mark,.watermark').count(),0)
     // The radio's line to the station's own page, in a tab of its own.

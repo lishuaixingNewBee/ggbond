@@ -4,6 +4,7 @@ import {live} from './live.js'
 import {attempts} from './attempts.js'
 import {vitals,sweep} from './vitals.js'
 import {race,recount} from './race.js'
+import {radioStream} from './radio.js'
 import {archive} from './history.js'
 import {sender,Tally} from './tally.js'
 import {trouble} from './trouble.js'
@@ -128,6 +129,7 @@ export default {
     const url=new URL(request.url),path=url.pathname
     if(telemetryPaths.has(path))return telemetry(request,env,ctx,path)
     if(path.startsWith('/race/'))return race(request,env)
+    if(path.startsWith('/radio/'))return radioStream(request)
     const move=moved(request,env.HOME)
     if(move)return move
     const response=await serve(request,env,url,path)

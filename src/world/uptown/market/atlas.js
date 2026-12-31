@@ -119,13 +119,8 @@ export function atlas(low) {
   const signs=[],glass=[],doors=[],posters=[]
   for(let i=0;i<6;i++) signs.push(tile(i,3,0,80,680,80,lettering))
   for(let i=0;i<28;i++)signs.push(tile(i,8,160,50,544,80,(g,j)=>lettering(g,j+6)))
-  for(let i=0;i<drinkSigns.length;i++)signs.push(tile(28+i,8,160,50,360,80,g=>{
-    const {ground,trim}=drinkSigns[i]
-    g.box(ground,0,0,360,80)
-    g.box(trim,0,0,360,6)
-    g.box(trim,0,74,360,6)
-    drawDrinkSign(g.c,i,360,80)
-  }))
+  for(let i=0;i<drinkSigns.length;i++)
+    signs.push(tile(28+i,8,160,50,360,80,g=>drawDrinkSign(g.c,i,360,80)))
   for(let i=0;i<24;i++)glass.push(tile(i,6,360,184,408,220,windowArt))
   for(let i=0;i<8;i++) {
     doors.push(tile(i,16,1096,184,152,220,entrance))

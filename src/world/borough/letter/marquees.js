@@ -1,5 +1,6 @@
 import {ink,pine,paper,pearl,rose,sky,gold,plum,rect,stroke,oval,cut,turn,frame,label,fade,plane,leaf} from './ink.js'
 import {type} from './paintedType.js'
+import {storeLockup} from '../../store-marks.js'
 
 // The faceplate has independent panes of enamel for the business, the owner
 // and sometimes a small illustration. Either lettering treatment can stand alone.
@@ -112,7 +113,8 @@ export function marquee(c,i,r) {
     rect(c,eggshell,0,0,192,30)
     rect(c,rust,0,2,192,2.5)
     rect(c,moss,0,23,192,5)
-    label(c,rust,'美宜佳',96,14,83,15,'bold 24px sans-serif')
+    const x=storeLockup(c,'shop',{width:192,y:13,size:20,label:83,gap:7})
+    label(c,rust,'美宜佳',x,14,83,15,'bold 24px sans-serif')
     age(c,r,192,30)
     return
   }

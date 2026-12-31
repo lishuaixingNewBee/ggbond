@@ -2,6 +2,7 @@ import './document.js'
 import {make} from './workshop.js'
 import {Unsendable} from './parcel.js'
 import {builders} from './offloaded.js'
+import {loadStoreMarks} from './store-marks.js'
 
 // Builds one district at a time for the stage and sends back what it made.
 // Marks are absolute times (ms since the epoch): modules loaded, job
@@ -14,6 +15,7 @@ setTimeout(()=>self.postMessage({ready:true}))
 self.onmessage=async({data:{id,name,plan}})=>{
   const began=at()
   try{
+    if(name==='uptown')await loadStoreMarks()
     const {parcel,transfer,built}=await make(builders[name],plan)
     const packed=at()
     self.postMessage({id,parcel,ms:packed-began,marks:{origin:performance.timeOrigin,booted,began,built:performance.timeOrigin+built,packed}},transfer)

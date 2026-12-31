@@ -119,7 +119,9 @@ function bootstrap(html,version){
   const entry=/<script type="module" crossorigin src="([^"]+)"><\/script>\s*/
   const src=html.match(entry)?.[1]
   if(!src)throw Error('No module entry in index.html')
-  return html.replace(entry,'').replace('</head>',`<style>
+  return html.replace(entry,'').replace(/<link rel="stylesheet"[^>]*>/g,link=>
+    link.replace(/>$/,' media="print" onload="this.media=\'all\'">')+`<noscript>${link}</noscript>`
+  ).replace('</head>',`<style>
 #poster{position:fixed;inset:0;z-index:20;display:grid;place-items:center;width:100%;border:0;padding:0;cursor:pointer;
   background:${site.color} url(./share.jpg?v=${version}) center/cover no-repeat}
 #poster span{display:flex;align-items:center;gap:.5em;padding:.55em 1.2em .55em 1em;border-radius:2em;

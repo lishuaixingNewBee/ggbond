@@ -1,4 +1,5 @@
 import {groceryTenants,shops} from './merchants.js'
+import {storeLockup} from '../../store-marks.js'
 
 const bulb='#fff3b5', ink='#171329', red='#ff625e'
 
@@ -230,7 +231,8 @@ export function lettering(g,i) {
     box('#fff1ce',0,0,w,80)
     box('#ad3239',0,4,w,7)
     box('#236346',0,65,w,11)
-    g.type('#a42c36','美宜佳',w/2,39,w*.45,43,'bold')
+    const x=storeLockup(g.c,'shop',{width:w,y:38,size:56,label:150,gap:13})
+    g.type('#a42c36','美宜佳',x,39,150,43,'bold')
   }
   else if(i===0)tubes(g)
   else if(i===1)keys(g)

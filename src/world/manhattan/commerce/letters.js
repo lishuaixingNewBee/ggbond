@@ -1,5 +1,4 @@
 import {trades} from './lease.js'
-import {drawDrinkSign} from '../../drink-signs.js'
 
 // A ten-unit sign painter's alphabet, with low crossbars, pinched bowls
 // and splayed legs. The broad and narrow hands share these skeletons.
@@ -129,6 +128,8 @@ export function marquees(c) {
   c.save()
   c.globalCompositeOperation='lighter'
   for (let i=0;i<96;i++) {
+    // These two storefronts read their colour artwork instead of an ink mask.
+    if (i===6 || i===7) continue
     const k=i%32
     const ink=['#f00','#0f0','#00f'][Math.floor(i/32)]
     const id=Math.floor(i/6), title=trades[id][1+i%6]
@@ -139,11 +140,6 @@ export function marquees(c) {
     const w=Math.min(213,title.length*(fine?22:23))
     c.save()
     c.translate(256*(k%4),768+48*Math.floor(k/4))
-    if (i===6 || i===7) {
-      drawDrinkSign(c,i-6,256,48,ink)
-      c.restore()
-      continue
-    }
     const swash=(id<5 || id===12 || id===15) && i%3!==1
     if (swash) brush(c,title,ink)
     else if (id===6 || id===5 || id===14) {

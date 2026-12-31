@@ -8,6 +8,26 @@
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18152f;color:#ffedcf}
+  :where(#scene){position:fixed;inset:0;width:100%;height:100%}
+  :where(#dawn){position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;
+    padding:52vh 0 0;font:500 16px/1.45 system-ui,sans-serif;
+    background:radial-gradient(ellipse at 50% 28%,#965465 0,transparent 64%),linear-gradient(#32284b,#18152f 76%)}
+  :where(#dawn-title){margin:0;font-size:clamp(28px,6vw,68px);line-height:1.05;text-shadow:0 3px 14px #18152f}
+  :where(#dawn-progress){position:relative;overflow:hidden;width:clamp(196px,27vw,324px);height:16px;
+    margin-top:12px;border:1px solid #faaa9c66;border-radius:999px;background:#38213c}
+  :where(#dawn-progress)::before{content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(110deg,transparent 0 36px,#ffb18a75 60px,transparent 86px) 0 0/86px 100%;
+    animation:boot-tide 1.8s linear infinite}
+  @keyframes boot-tide{to{background-position:86px 0}}
+  :where(#dawn-percent){margin-top:8px;color:#ffcc8d}
+  :where(#dawn-stage,#dawn-message){margin:.35em 10px;text-align:center}
+  :where(#dawn button){font:inherit;color:#18152f;background:#ffce94;border:0;border-radius:6px;padding:.45em 1em}
+  :where(#dawn.ready){visibility:hidden;pointer-events:none}
+  #dawn[hidden],#dawn button[hidden]{display:none}
+  @media(prefers-reduced-motion:reduce){:where(#dawn-progress)::before{animation:none}}
+</style>
 <link rel="stylesheet" href="/src/screen.css">
 </head>
 <body>
@@ -19,19 +39,30 @@
     <div class="liquid" aria-hidden="true"></div>
   </div>
   <div id="dawn-percent" aria-hidden="true">0%</div>
-  <div id="dawn-stage" role="status"></div>
+  <div id="dawn-stage" role="status">正在连接游戏…</div>
   <div id="dawn-message" role="status"></div>
   <button type="button" hidden>重试</button>
   <noscript>请启用 JavaScript 后再开始游戏。</noscript>
 </div>
 <script>
-// The title and the percentage show once their type is ready, or in a
-// plain heavy italic if it is slow to come: never one face, then the other.
 (()=>{
-  const dawn=document.getElementById('dawn'),set=type=>{if(!dawn.dataset.type)dawn.dataset.type=type}
-  if(!document.fonts)return set('plain')
-  document.fonts.load("italic 800 1em 'Barlow Condensed'",'0123456789%').then(f=>set(f.length?'ready':'plain'),()=>set('plain'))
-  setTimeout(()=>set('plain'),2500)
+  const dawn=document.getElementById('dawn')
+  const stage=document.getElementById('dawn-stage')
+  const retry=dawn.querySelector('button')
+  retry.onclick=()=>location.reload()
+  const waiting=()=>!dawn.dataset.boot&&!document.getElementById('poster')
+  addEventListener('error',event=>{
+    if(event.target?.matches?.('script[type="module"]')&&waiting()){
+      stage.textContent='游戏加载失败，请检查网络后重试。'
+      retry.hidden=false
+      dawn.dataset.boot='failed'
+    }
+  },true)
+  setTimeout(()=>{
+    if(!waiting())return
+    stage.textContent=navigator.onLine?'网络较慢，仍在加载…':'网络已断开，请联网后重试。'
+    retry.hidden=false
+  },10000)
 })()
 </script>
 <script type="module" src="/src/main.js"></script>

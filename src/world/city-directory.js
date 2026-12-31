@@ -1,4 +1,5 @@
 import { lots } from './uptown/plan.js'
+import { locate } from './uptown/marks/layout.js'
 import { layout } from './uptown/market/layout.js'
 import { frontageStyle, groceryTenants, shops } from './uptown/market/merchants.js'
 import { drinkSigns } from './drink-signs.js'
@@ -21,7 +22,11 @@ function site(brand,x,z,gx,gz,yaw,front,top,branch) {
 }
 
 function sunset() {
-  const ground = lots().filter(lot=>lot.ground)
+  const parcels = lots()
+  // The world reserves façades for landmark signs before laying out shops.
+  // Apply those same reservations before collecting the storefront pins.
+  locate(parcels)
+  const ground = parcels.filter(lot=>lot.ground)
   const towers = [['tencent',1498760],['byte',1759204],['meituan',1287331],['alibaba',2008675],
     ['hospital',2138897,'洛杉矶第一人民医院']]
   const buildings = towers.map(([brand,key,label])=>{

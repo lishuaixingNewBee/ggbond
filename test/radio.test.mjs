@@ -103,11 +103,12 @@ test('the Worker names the country on the page alone, and ?country= only off Clo
   assert.equal(told(new Request('https://example.com/'), new URL('https://example.com/')), null)
 })
 
-test('the game uses only the bundled soundtrack and has no tuner binding',()=>{
+test('the game starts on its bundled soundtrack with live radio available from the menu',()=>{
   const source = p => readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
   assert.doesNotMatch(source('game/controls.js'),/KeyU|openRadio/)
   assert.doesNotMatch(source('main.js'),/radio\/index/)
   assert.match(source('main.js'),/sound\.soundtrack\(true\)/)
+  assert.match(source('main.js'),/ui\.menu\.offer\(radio\.page,'radio'\)/)
   assert.match(source('game/controls.js'),/KeyM:'toggleMusic'/)
 })
 

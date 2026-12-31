@@ -2,7 +2,7 @@ import {Vector3} from 'three'
 import {riverAir} from '../haze.js'
 import {atlas} from '../../borough/atlas.js'
 import {opposite} from '../../borough/fronts/opposite.js'
-import {plate} from './plate.js'
+import {brandPlate,plate} from './plate.js'
 import {paints} from './lease.js'
 
 const shades=[0xfbe2ca,0xf9cdab,0xd7e4ff,0xf6d9bd,0xefddc3,0xb3c9ed,0xffb795,0xffecd9,
@@ -12,7 +12,7 @@ const tone=c=>new Vector3(c>>16,c>>8&255,c&255).multiplyScalar(1/255)
 // Only this streamed material uses the half-precision occlusion channel as
 // an integer. All its indices (including the door flags) fit in 11 bits.
 const declarations=/* glsl */`
-uniform sampler2D shopSheet, cityPlan;
+uniform sampler2D shopSheet, brandSheet, cityPlan;
 uniform vec4 cityGrid;
 uniform vec3 signInks[16],glassTones[16];
 
@@ -187,6 +187,12 @@ const finish=/* glsl */`
     lit+=vec3(.41,.27,.13)*stroke(edge-.482,.013,max(pixel.x,pixel.y));
   } else if (k==8) {
     lit=displayWindow(code,uv,gx,gy,pixel,vTint*8.,eye,N,glints,shine,glow,grit,dist);
+  } else if (k==3 && (code%96==6 || code%96==7)) {
+    vec2 coords=vec2((float(code%96-6)+clamp(uv.x,.016,.984))*.5,uv.y);
+    vec2 scale=vec2(.5,1.);
+    vec3 sign=textureGrad(brandSheet,coords,gx*scale,gy*scale).rgb;
+    float lamp=glow>.0?.37+.68*night:0.;
+    lit=sign*(irradiance+sunColor*brightness+.24+lamp)*(1.+.14*grit*paint);
   } else if (k==3) {
     int label=code%96, slot=label%32;
     vec3 pigment=signInks[code/96];
@@ -282,7 +288,8 @@ export function commerceMaterial(ctx) {
   return ctx.material({
     name:'Shops by the river',
     uniforms:{
-      shopSheet:{value:atlas(ctx,plate)},cityPlan:{value:city.map},cityGrid:{value:city.grid},
+      shopSheet:{value:atlas(ctx,plate)},brandSheet:{value:atlas(ctx,brandPlate)},
+      cityPlan:{value:city.map},cityGrid:{value:city.grid},
       signInks:{value:paints.map(([,c])=>tone(c))},glassTones:{value:shades.map(tone)}
     },
     aerial:riverAir+declarations,finish
