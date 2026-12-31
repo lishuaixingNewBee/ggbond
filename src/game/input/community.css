@@ -1,0 +1,95 @@
+.comic {
+  --paper:#fff5d9;
+  --ink:#211935;
+  position:absolute;
+  box-sizing:border-box;
+  z-index:2;
+  margin:0;
+  border:2px solid var(--ink);
+  border-radius:21px 16px 20px 15px;
+  padding:10px 15px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:3px 4px 0 #e96060,5px 7px 0 var(--ink);
+  font:800 16px/1.48 system-ui,sans-serif;
+  overflow-wrap:anywhere;
+}
+.comic::after {
+  position:absolute;
+  left:calc(50% + var(--tail,0px));
+  bottom:-7px;
+  width:12px;
+  height:12px;
+  content:'';
+  border:solid var(--ink);
+  border-width:0 2px 2px 0;
+  border-radius:0 0 2px 0;
+  background:var(--paper);
+  transform:translateX(-50%) rotate(39deg) skew(-5deg);
+}
+.opening-line {
+  position:fixed;
+  z-index:4;
+  width:min(276px,calc(100vw - 32px));
+  padding:9px 13px;
+  text-align:center;
+  text-wrap:balance;
+  pointer-events:none;
+  transform:translate(-50%,-100%);
+  animation:opening-pop .24s ease-out both;
+}
+.opening-line[hidden] {display:none}
+@keyframes opening-pop {from {opacity:0}}
+@media (prefers-reduced-motion:reduce) {.opening-line {animation:none}}
+
+.community-panel .follow-qr {
+  display:block;
+  width:min(100%,300px,64dvh);
+  height:auto;
+  margin:14px auto 5px;
+  border:2px solid #211935;
+  background:white;
+  box-shadow:4px 4px 0 #e96060;
+}
+.pay-figure {
+  position:relative;
+  isolation:isolate;
+  width:min(100%,390px,65dvh);
+  aspect-ratio:1;
+  margin:12px auto 1px;
+  overflow:hidden;
+  border:2px solid #211935;
+  border-radius:8px;
+  background:radial-gradient(circle,#5233465e 1px,transparent 1.6px) 0 0/6px 6px,
+    radial-gradient(ellipse at 50% 61%,#ffe5aa 24%,#ffa975 51%,#f1736a 100%);
+}
+.pay-hero,.pay-qr {
+  position:absolute;
+  display:block;
+  left:50%;
+  height:auto;
+  transform:translateX(-50%);
+}
+.pay-hero {width:75%;top:39%}
+.pay-qr {
+  width:40%;
+  top:3%;
+  z-index:1;
+  border:2px solid #211935;
+  border-radius:3px;
+  box-shadow:2px 3px 0 #211935;
+  image-rendering:pixelated;
+}
+.pay-line {
+  --tail:-36%;
+  right:4%;
+  top:53%;
+  padding:4px 9px;
+  font-size:clamp(12px,3.5vw,18px);
+  white-space:nowrap;
+  transform:rotate(6deg);
+}
+@media (max-width:520px) and (orientation:portrait) {
+  .pay-qr {width:44%;top:2%}
+  .pay-hero {top:42%}
+}

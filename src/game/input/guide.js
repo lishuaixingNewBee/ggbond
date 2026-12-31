@@ -1,0 +1,138 @@
+// The Controls page of the pause menu: every control the game has, for
+// the device in use first (a keyboard and mouse, a touch screen or a
+// gamepad), with tabs for the other two. Each line is what it does and
+// the keys, buttons or gestures that do it, as controls.js, pointers.js
+// and gamepad.js bind them.
+import { head } from './ink.js'
+import { SLOWEST, FASTEST, STEP } from './sense.js'
+
+// [what it does, ...keys]. A key is a <kbd>; words (a gesture) are plain.
+export const GUIDE = {
+  keyboard: {name:'键盘', rows:[
+    ['移动', 'W', 'A', 'S', 'D'],
+    ['冲刺', 'Shift'],
+    ['慢走（按住）', 'C'],
+    ['摆荡（按住）', 'E'],
+    ['跳跃', 'Space'],
+    ['俯冲', 'Q', 'Ctrl'],
+    ['转动视角', '鼠标', '← → ↑ ↓'],
+    ['缩放', '鼠标滚轮'],
+    ['面向检查点', 'F', 'T'],
+    ['城市大地图', 'N'],
+    ['排行榜', 'Tab'],
+    ['重新开始', 'R', 'V'],
+    ['开关音乐', 'M'],
+    ['跳舞和切换舞步', 'G', '← →'],
+    ['隐藏界面', 'H'],
+    ['暂停', 'Esc', 'P']
+  ], note:'点击游戏画面后可用鼠标转动视角，按 Esc 释放鼠标。'},
+  touch: {name:'触屏', rows:[
+    ['移动', '~拖动屏幕左下方'],
+    ['奔跑', '~将摇杆推到边缘'],
+    ['转动视角', '~拖动屏幕其他区域'],
+    ['缩放', '~双指缩放'],
+    ['摆荡（按住）', '~摆荡按钮'],
+    ['调整摆荡方向', '~按住摆荡按钮并拖动'],
+    ['绕过楼角', '~横向滑动摆荡按钮'],
+    ['跳跃', '~跳跃按钮'],
+    ['俯冲', '~俯冲按钮'],
+    ['面向检查点', '~点按箭头'],
+    ['城市大地图', '~点按地图'],
+    ['暂停', '~点按右上角暂停按钮']
+  ], note:'拇指可以在摆荡、跳跃和俯冲按钮之间直接滑动。'},
+  gamepad: {name:'手柄', rows:[
+    ['移动', '左摇杆'],
+    ['转动视角', '右摇杆'],
+    ['缩放', 'LB', 'RB'],
+    ['冲刺', 'LT'],
+    ['摆荡（按住）', 'RT'],
+    ['跳跃', 'A'],
+    ['俯冲', 'B'],
+    ['面向检查点', '~按下右摇杆'],
+    ['城市大地图', 'Y'],
+    ['重新开始', 'View'],
+    ['暂停', 'Menu']
+  ], note:'在菜单中，方向键移动，A 确认，B 返回。'}
+}
+export const DEVICES = ['keyboard','touch','gamepad']
+
+const escape = text => String(text).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
+const key = k => k.startsWith('~') ? `<span>${escape(k.slice(1))}</span>` : `<kbd>${escape(k)}</kbd>`
+
+// One device's list: a table of two columns, what and how.
+export const list = device => {
+  const {rows, note} = GUIDE[device]
+  return `<dl class="binds">${rows.map(([what,...keys])=>
+    `<div><dt>${escape(what)}</dt><dd>${keys.map(key).join('<i>或</i>')}</dd></div>`).join('')}</dl>`+
+    `<p class="note">${escape(note)}</p>`
+}
+
+// A look speed as the page shows it: 1×, 0.75×, 2.5×.
+export const times = speed => `${+speed.toFixed(2)}×`
+
+// The camera's settings under the lists (sense.js), the same on every tab:
+// the vertical look the other way round, and how fast every look turns.
+export const camera = ({invert = false, speed = 1} = {}) =>
+  `<section class="camera" aria-labelledby="camera-title"><h3 id="camera-title">镜头</h3>`+
+  `<div class="row"><span id="invert-label">反转垂直视角</span>`+
+  `<button type="button" class="flip" data-act="invert" aria-pressed="${invert}" aria-labelledby="invert-label">${invert ? '开启' : '关闭'}</button></div>`+
+  `<div class="row speed"><label for="look-speed">视角灵敏度</label>`+
+  `<input type="range" id="look-speed" data-act="speed" min="${SLOWEST}" max="${FASTEST}" step="${STEP}" value="${speed}" aria-valuetext="${times(speed)}">`+
+  `<output for="look-speed">${times(speed)}</output></div>`+
+  `<p class="note">适用于鼠标、触屏、方向键和手柄摇杆。默认灵敏度为 1×。</p></section>`
+
+// The page, on `device` ('keyboard', 'touch' or 'gamepad'). `direct`: opened
+// straight from play, with an X back to the game. `sense`: the camera's
+// settings, shown under the list when given.
+export const markup = (device, direct = false, sense = null) => head('controls-title','操作指南',direct)+
+  `<div class="tabs" role="tablist" aria-label="输入设备">${DEVICES.map(d=>
+    `<button type="button" role="tab" id="controls-${d}" data-device="${d}" aria-selected="${d === device}" aria-controls="controls-list">${GUIDE[d].name}</button>`).join('')}</div>`+
+  `<div class="list" id="controls-list" role="tabpanel" tabindex="0" aria-labelledby="controls-${device}">${list(device)}</div>`+
+  (sense ? camera(sense) : '')
+
+// For the menu (overlay.js offer(…, 'controls')): `device()`, the one in use;
+// `sense`, the camera's settings (sense.js), changed here and kept at once.
+export function controlsPanel({device, sense = null}) {
+  const node = document.createElement('div')
+  node.className = 'guide'
+  node.setAttribute('role','group')
+  node.setAttribute('aria-labelledby','controls-title')
+  let back = () => {}, close = () => {}, shown = 'keyboard'
+  function paint(on, direct) {
+    shown = on
+    node.innerHTML = markup(on,direct,sense)
+  }
+  // The slider moves the view's speed as it goes, and says it.
+  node.addEventListener('input',e=>{
+    if (e.target.dataset?.act !== 'speed' || !sense) return
+    sense.setSpeed(e.target.value)
+    const said = times(sense.speed)
+    e.target.setAttribute('aria-valuetext',said)
+    node.querySelector('output[for="look-speed"]').textContent = said
+  })
+  node.addEventListener('click',e=>{
+    const hit = e.target.closest('button')
+    if (!hit) return
+    if (hit.dataset.act === 'back') return back()
+    if (hit.dataset.act === 'close') return close()
+    if (hit.dataset.act === 'invert' && sense) {
+      sense.setInvert(!sense.invert)
+      hit.setAttribute('aria-pressed',String(sense.invert))
+      hit.textContent = sense.invert ? '开启' : '关闭'
+      return
+    }
+    if (hit.dataset.device && hit.dataset.device !== shown) {
+      const direct = !!node.querySelector('[data-act="close"]')
+      paint(hit.dataset.device,direct)
+      node.querySelector(`[data-device="${shown}"]`).focus({preventScroll:true})
+    }
+  })
+  return {node, label:'操作指南',
+    open(panel, done, from = 'menu', shut = done) {
+      back = done
+      close = shut
+      paint(DEVICES.includes(device()) ? device() : 'keyboard',from === 'play')
+      panel.append(node)
+      node.querySelector('[aria-selected="true"]').focus({preventScroll:true})
+    }}
+}

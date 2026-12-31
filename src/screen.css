@@ -1,0 +1,140 @@
+@import '@fontsource/barlow-condensed/latin-800-italic.css';
+/* The play screen's shared measures (game/input/controls.css): the edges
+   every corner keeps to, and the corner map's size, which the clock and the
+   radio under it follow. */
+:root{
+  --gx:clamp(12px,2vw,28px);
+  --gy:clamp(10px,2vh,20px);
+  --map:clamp(84px,10vw,128px);
+}
+@media(max-height:300px){:root{--map:72px}}
+html,body{
+  background:#18152f;
+  color:#ffedcf;
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+/* A thumb held anywhere on the game selects no text, opens no callout,
+   loupe or link preview, flashes no tap highlight and zooms nothing on a
+   double tap. A modal dialog is named too, as some browsers give it text
+   selection of its own. Fields, and anything made editable, take text. */
+html,dialog{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+a,img,svg{-webkit-user-drag:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]){
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%}
+#dawn{
+  position:fixed;inset:0;z-index:6;
+  display:grid;place-content:center;justify-items:center;padding:52vh 0 0;
+  background-color:#18152f;
+  background-image:
+    radial-gradient(ellipse at 50% 78%,#1b1224bd 0,transparent 56%),
+    linear-gradient(180deg,#18112825 12%,#19122d32 43%,#161026c2 100%),
+    url('../art/sunset-opening.webp');
+  background-position:center;
+  background-size:cover;
+  font:500 16px/1.45 Barlow,sans-serif;
+  transition:opacity .56s,visibility .56s;
+}
+#dawn[hidden]{display:none}
+#dawn.ready{visibility:hidden;opacity:0;pointer-events:none}
+#dawn-progress{
+  position:relative;overflow:hidden;
+  width:clamp(196px,27vw,324px);height:16px;margin-top:9px;
+  border:1px solid #faaa9c66;border-radius:999px;
+  background:linear-gradient(180deg,#38213c,#232039);
+  box-shadow:0 2px 10px #0d0a1d inset,0 2px 15px #ff628e22;
+}
+#dawn-progress::before{
+  content:'';position:absolute;inset:0 -80px 0 0;
+  background:linear-gradient(110deg,transparent 10px,#fbcab129 48px,transparent 72px) 0 0/80px 100% repeat-x;
+  animation:liquid-swell 2.4s linear infinite;
+}
+#dawn-progress .liquid{
+  position:absolute;inset:0 auto 0 0;overflow:hidden;
+  width:calc(var(--fraction,0) * 100%);border-radius:999px;
+  background:linear-gradient(105deg,#ff6878,#ffad6a 60%,#ffe69d);
+  box-shadow:0 2px 9px #ffd89770 inset,0 0 8px #ff936699;
+  transition:width .34s cubic-bezier(.2,.7,.3,1);
+}
+#dawn-progress .liquid::before,#dawn-progress .liquid::after{
+  content:'';position:absolute;inset:0 -80px 0 0;
+}
+#dawn-progress .liquid::before{
+  background:radial-gradient(38px 6px at 40px 0,#fff2c8 52%,#fff1b855 88%,transparent 100%) 0 0/80px 100% repeat-x;
+  animation:liquid-swell 1.8s linear infinite;
+}
+#dawn-progress .liquid::after{
+  background:
+    radial-gradient(circle at 14px 10px,#fff2d8b0 0 1px,transparent 2px) 0 0/80px 100% repeat-x,
+    radial-gradient(circle at 56px 7px,#fff1c470 0 1px,transparent 2px) 0 0/80px 100% repeat-x;
+  animation:liquid-swell 3.2s linear infinite reverse;
+}
+@keyframes liquid-swell{to{transform:translateX(-80px)}}
+/* Over the opening view, in the type of the game's own headings. */
+#dawn-title{
+  margin:0 0 .1em;
+  font:italic 800 clamp(38px,4.8vw,64px)/.9 'Barlow Condensed',sans-serif;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+  color:#ffedcf;
+  text-shadow:-2px 1.5px #a3395e,0 3px 18px #110e23;
+}
+#dawn-percent{margin-top:.55em;font:italic 800 20px/1 'Barlow Condensed',sans-serif;color:#ffcc8d;font-variant-numeric:tabular-nums}
+#dawn:not([data-type]) :is(#dawn-title,#dawn-percent){visibility:hidden}
+#dawn[data-type="plain"] :is(#dawn-title,#dawn-percent){font-family:'Arial Narrow',sans-serif;font-stretch:condensed}
+#dawn.error #dawn-percent{display:none}
+/* The stage of the loading, under the percentage and well clear of the
+   credit below it. Its line keeps its height, written or empty, so nothing
+   moves as the words change. */
+#dawn-stage{margin:.45em 0 .9em;height:1.45em;font-size:14px;line-height:1.45;white-space:nowrap;color:#ffe5d6;text-align:center;text-shadow:0 2px 8px #1a1127}
+#dawn:not([data-type]) #dawn-stage{visibility:hidden}
+#dawn.error #dawn-stage{display:none}
+#dawn button{font:inherit;border:none;background:#ffce94;color:#18152f;cursor:pointer;padding:.34em 1em;margin:.8em}
+#dawn.error #dawn-progress{visibility:hidden}
+.game-update {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid #ffd39866;
+  border-radius: 12px;
+  background: #20182e;
+  color: #fff0d5;
+  box-shadow: 0 6px 24px #120d2080;
+  font: 600 14px/1.3 system-ui, sans-serif;
+}
+.game-update[hidden] { display: none; }
+.game-update button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #ffc781;
+  color: #20182e;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.game-update button:focus-visible { outline: 2px solid #fff0d5; outline-offset: 2px; }
+@media(prefers-reduced-motion:reduce){
+  #dawn-progress::before,#dawn-progress .liquid::before,#dawn-progress .liquid::after{animation:none}
+  #dawn-progress .liquid{transition:none}
+}
