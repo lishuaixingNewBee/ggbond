@@ -84,7 +84,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
       <p class="how"></p>`
     host.querySelector('h2').textContent = cityName()
     const select = host.querySelector('select')
-    for (const brand of [null,'shop','luckin','mixue']) {
+    for (const brand of [null,'shop','luckin','mixue','jiangxi']) {
       const group = document.createElement('optgroup')
       group.label = brand ? siteNames[brand]+'门店' : '地标建筑'
       sites.forEach((item,i)=>{

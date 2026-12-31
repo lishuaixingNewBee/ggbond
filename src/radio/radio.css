@@ -288,11 +288,11 @@ body:has(.ink-controls.touch) .ink-radio .radio-bar button {font-size:15px}
    was, and the readout has no frequency. */
 .ink-radio .radio-tuner[data-source="score"] .radio-glass {filter:saturate(.4) brightness(.8)}
 .ink-radio .radio-tuner[data-source="score"] .radio-freq :is(b,small) {display:none}
-.ink-radio .radio-band[hidden], .ink-radio .radio-site[hidden] {display:none}
+.ink-radio .radio-band[hidden], .ink-radio .radio-site[hidden], .ink-radio .radio-freq small[hidden] {display:none}
 
 /* The presets: a row of buttons, one for each station on the dial. */
 /* Each wide enough for its name: more stations wrap to a second row. */
-.ink-radio .radio-presets {grid-area:presets;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px}
+.ink-radio .radio-presets {grid-area:presets;display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:5px}
 .ink-radio .radio-presets[hidden] {display:none}
 .ink-radio .radio-presets button {
   min-width:0;

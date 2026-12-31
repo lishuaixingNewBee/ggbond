@@ -4,6 +4,7 @@ import {atlas} from '../../borough/atlas.js'
 import {opposite} from '../../borough/fronts/opposite.js'
 import {brandPlate,plate} from './plate.js'
 import {paints} from './lease.js'
+import {restaurantKind} from '../../jx-sign.js'
 
 const shades=[0xfbe2ca,0xf9cdab,0xd7e4ff,0xf6d9bd,0xefddc3,0xb3c9ed,0xffb795,0xffecd9,
   0xffc698,0xe9ecff,0xfedaae,0xffdfb7,0xffc197,0xffdfbd,0xb8cbeb,0xffdcdb]
@@ -187,9 +188,10 @@ const finish=/* glsl */`
     lit+=vec3(.41,.27,.13)*stroke(edge-.482,.013,max(pixel.x,pixel.y));
   } else if (k==8) {
     lit=displayWindow(code,uv,gx,gy,pixel,vTint*8.,eye,N,glints,shine,glow,grit,dist);
-  } else if (k==3 && (code%96==6 || code%96==7)) {
-    vec2 coords=vec2((float(code%96-6)+clamp(uv.x,.016,.984))*.5,uv.y);
-    vec2 scale=vec2(.5,1.);
+  } else if (k==${restaurantKind} || (k==3 && (code%96==6 || code%96==7))) {
+    float slot=k==${restaurantKind} ? 2. : float(code%96-6);
+    vec2 coords=vec2((slot+clamp(uv.x,.016,.984))*.25,uv.y);
+    vec2 scale=vec2(.25,1.);
     vec3 sign=textureGrad(brandSheet,coords,gx*scale,gy*scale).rgb;
     float lamp=glow>.0?.37+.68*night:0.;
     lit=sign*(irradiance+sunColor*brightness+.24+lamp)*(1.+.14*grit*paint);

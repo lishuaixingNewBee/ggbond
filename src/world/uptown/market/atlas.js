@@ -4,6 +4,7 @@ import {lettering} from './lettering.js'
 import {windowArt} from './windows.js'
 import {entrance, broadside} from './doors.js'
 import {drawDrinkSign, drinkSigns} from '../../drink-signs.js'
+import {drawJiangxiSign} from '../../jx-sign.js'
 
 // A single RGB sheet. Lettering has a high-resolution band for the painted
 // signs, a shallow one for type, then come the plate-glass and door panels.
@@ -121,6 +122,7 @@ export function atlas(low) {
   for(let i=0;i<28;i++)signs.push(tile(i,8,160,50,544,80,(g,j)=>lettering(g,j+6)))
   for(let i=0;i<drinkSigns.length;i++)
     signs.push(tile(28+i,8,160,50,360,80,g=>drawDrinkSign(g.c,i,360,80)))
+  signs.push(tile(28+drinkSigns.length,8,160,50,360,80,g=>drawJiangxiSign(g.c,360,80)))
   for(let i=0;i<24;i++)glass.push(tile(i,6,360,184,408,220,windowArt))
   for(let i=0;i<8;i++) {
     doors.push(tile(i,16,1096,184,152,220,entrance))

@@ -1,25 +1,24 @@
-const origin='https://ngcdn001.cnr.cn'
-export const stations=[
-  {id:'zgzs',name:'中国之声'},
-  {id:'jjzs',name:'经济之声'},
-  {id:'yyzs',name:'音乐之声'}
-].map(station=>({...station,url:`${origin}/live/${station.id}/index.m3u8`}))
-export const preferredStation=stations.find(station=>station.id==='yyzs')
+import {stations as originalStations} from './stations.js'
 
-export function stationSource(station,pageUrl,relay='',worker=false){
-  const page=new URL(pageUrl)
-  const local=['localhost','127.0.0.1','[::1]'].includes(page.hostname)
-  const base=relay||((worker||local)?new URL('/radio/',page.origin).href:'')
-  return base?new URL(`${station.id}/index.m3u8`,base.replace(/\/?$/,'/')).href:station.url
+const origin='https://ngcdn001.cnr.cn'
+export const cnrStations=[
+  {id:'yyzs',name:'音乐之声'},
+  {id:'zgzs',name:'中国之声'},
+  {id:'jjzs',name:'经济之声'}
+].map(station=>({...station,hls:true,url:`${origin}/live/${station.id}/index.m3u8`}))
+
+const wfuv=originalStations[0]
+export const stations=[
+  {id:wfuv.id,name:'纽约公共音乐电台',frequency:'90.7 FM',kind:wfuv.kind,site:wfuv.site,listen:wfuv.listen,
+    url:wfuv.streams.find(stream=>stream.type==='audio/mpeg').url},
+  ...cnrStations
+]
+export const preferredStation=stations[0]
+
+export function stationSource(station,pageUrl){
+  return station.hls ? new URL(`/live/${station.id}/index.m3u8`,pageUrl).href : station.url
 }
 
-export function randomStations(current,random=Math.random){
-  const remaining=stations.filter(station=>station!==current)
-  for(let i=remaining.length-1;i>0;i--){
-    const j=Math.floor(random()*(i+1))
-    const station=remaining[i]
-    remaining[i]=remaining[j]
-    remaining[j]=station
-  }
-  return remaining
+export function stationOrder(first=preferredStation){
+  return [first,...stations.filter(station=>station!==first)]
 }

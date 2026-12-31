@@ -81,7 +81,7 @@ export function headersFile(){
 // `assets.run_worker_first` in wrangler.jsonc: any other path is answered
 // by the asset host when it holds the file, and by the Worker when it does
 // not, so a missing file is still the Worker's plain 404.
-export const workerFirst=['/','/index*','/scene/*','/play*','/vitals','/race/*','/radio/*']
+export const workerFirst=['/','/index*','/scene/*','/play*','/vitals','/race/*','/live/*','/radio/*']
 
 // Whether a file the build writes may be uploaded: served as the rules
 // above say, or kept behind the Worker. Anything else would be sent by the

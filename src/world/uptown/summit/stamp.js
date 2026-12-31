@@ -1,7 +1,7 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
 
-export function stampTexture(title = '抖音关注', caption = '被裁员兄弟') {
+export function stampTexture(title = '抖音关注', caption = '被裁兄弟') {
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 256

@@ -4,12 +4,18 @@
 
 ![GTA-蜘蛛侠客行实机演示](docs/gameplay.gif)
 
+原版 Swingverse 的城市画面：
+
+[![从布鲁克林的楼顶跃向夕阳](docs/swingverse-screenshot.jpg)](https://swingverse.app/)
+
+[![在城市楼宇之间摆荡](docs/swingverse-preview.webp)](https://swingverse.app/)
+
 ## 玩法
 
 - **自由探索**：在日落城和曼哈顿之间切换，在地图上查找医院、公司和门店，选中地标后可穿越到附近。
 - **天台竞速**：沿检查点跑完赛道，挑战本地最佳用时。
 - **赛道编辑器**：布置起点与检查点，把赛道保存为本地草稿并随时试跑。
-- **直播电台**：首次点击或按键后默认播放音乐之声。小地图下方和暂停菜单都能打开电台，手动随机换台；断流时自动尝试其他频道。选择「切回游戏原声」后会记住这一选择。
+- **直播电台**：首次点击或按键后依次尝试纽约公共音乐电台（WFUV）、音乐之声、中国之声、经济之声。小地图下方、暂停菜单或按 `U` 可打开调谐器；拖动刻度、按方向键或选预设换台，也可选游戏原声。
 
 电脑端用 **WASD** 移动、**Shift** 冲刺、**空格**跳跃、按住 **E** 摆荡，按 **N** 打开大地图，按 **Esc** 查看完整操作。支持手机触屏和手柄。
 
@@ -48,14 +54,14 @@ npm run build
 
 构建输出到 `dist/`。将目录内容放到静态站点根目录或子目录即可。地图使用 `#/sunset` 和 `#/manhattan` 两条哈希路由，无需配置服务器路由重写。Service Worker 在 HTTPS 和本地回环地址上生效；部署时为 `sw.js` 设置 `Cache-Control: no-cache`，让浏览器及时发现更新。
 
-可以通过 `SITE_ORIGIN=https://example.com/ggbond npm run build` 设置分享卡片使用的正式地址。静态构建支持本地竞速与赛道编辑；在线排行榜需要配置仓库中的 Cloudflare Worker 与 D1。
+可以通过 `SITE_ORIGIN=https://example.com/ggbond npm run build` 设置分享卡片使用的正式地址。静态构建支持本地竞速与赛道编辑，个人最佳成绩保存在本机。
 
-直播电台需要联网。纯静态构建默认使用央广的完整地址；由于央广的 CORS 设置，Chrome 等使用 HLS.js 的浏览器需要可访问的转发服务。本地预览和项目的 Cloudflare Worker 默认使用当前域名根路径下的 `/radio/`。部署在静态站点时，可以通过 `RADIO_RELAY_URL=https://your-relay.example/radio/ npm run build` 指定完整的转发地址；跨域转发服务需要允许游戏站点读取播放清单和音频分片。直播不可用时恢复游戏原声。
+直播电台需要联网。纽约公共音乐电台直接连接 WFUV 的源站；央广三个频道从当前域名的根路径 `/live/<频道>/index.m3u8` 加载播放清单和分片。本地预览和项目的 Cloudflare Worker 都提供此路由。单独部署 `dist/` 时，由站点在域名根路径提供 `/live/`，例如 `https://gordanlee.cn/live/yyzs/index.m3u8`。直播全部不可用时恢复游戏原声。
 
 ## 鸣谢与许可
 
 - 特别鸣谢开源项目 Swingverse。游戏代码与原项目画作遵循 MIT 许可证。[Swingverse](https://swingverse.app/) · [LICENSE](LICENSE)
 - 角色模型需按 Renderpeople 的条款自行获取。仓库包含角色处理脚本。[免费模型](https://renderpeople.com/free-3d-people/) · [使用条款](https://renderpeople.com/general-terms-and-conditions/)
 - 曼哈顿数据来自纽约市开放数据；地标品牌标识归各自权利人所有。[NYC Open Data 条款](https://opendata.cityofnewyork.us/overview/#termsofuse) · [地图数据](data/island/) · [招牌素材](art/landmarks/README.md)
-- 排行榜昵称过滤词源自 Shutterstock 的词表，采用 CC BY 4.0。[词表](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) · [许可](https://creativecommons.org/licenses/by/4.0/)
+- 旧版昵称过滤词源自 Shutterstock 的词表，采用 CC BY 4.0。[词表](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) · [许可](https://creativecommons.org/licenses/by/4.0/)
 - 可选角色制作脚本使用 MPFB 2（相关素材为 CC0 1.0）和 ICT Face Model（MIT）。[MPFB 2](https://github.com/makehumancommunity/mpfb2) · [ICT Face Model 许可](https://github.com/ICT-VGL/ICT-FaceKit)

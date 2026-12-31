@@ -1,6 +1,6 @@
-// The pause menu's main page: the heading and Resume; five tiles, each the
+// The pause menu's main page: the heading and Resume; four tiles, each the
 // way to a page of the menu or a thing to do, in this order: Account (the
-// panel the game offers, overlay.js), the Leaderboard, Map
+// panel the game offers, overlay.js), Map
 // (the courses and the big map), Controls and Restart; a row under them,
 // shown only with a course from a link on or a test run of the builder;
 // and the settings as a row of round switches. Then the stub, Get Updates
@@ -83,10 +83,8 @@ export function markup({signup=false, state={}, device={}, mode='keys'}={}) {
         </header>
         <div class="actions" role="group" aria-label="菜单">
           ${tile('entry','账号与装扮','swatch')}
-          ${button('board','排行榜','trophy','Tab')}
           ${tile('map','地图','map')}
           ${tile('controls','操作指南','keys')}
-          ${tile('radio','直播电台','radio')}
           ${button('reset','重新开始','reset','R')}
         </div>
         <div class="actions make">

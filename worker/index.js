@@ -129,7 +129,7 @@ export default {
     const url=new URL(request.url),path=url.pathname
     if(telemetryPaths.has(path))return telemetry(request,env,ctx,path)
     if(path.startsWith('/race/'))return race(request,env)
-    if(path.startsWith('/radio/'))return radioStream(request)
+    if(path.startsWith('/live/')||path.startsWith('/radio/'))return radioStream(request)
     const move=moved(request,env.HOME)
     if(move)return move
     const response=await serve(request,env,url,path)

@@ -1,207 +1,46 @@
-// The radio: the game's music, live from New York public stations, or the
-// game's own score. It loads once play has begun (main.js). Where the radio
-// is not offered (stations.js), it offers the score alone.
-//
-// Under the map, as wide as it, the music's two controls: a switch that
-// turns it on and off (as M, and the pause menu's Radio), which says On or
-// Off and lights its lamp red on the air; and the tuner's button, which
-// says what is on: the station and its level, or Radio, dimmed, while off.
-// Paused, they step back with the rest of the HUD; the pause menu has the
-// switch. A tap on the tuner's button or U opens the tuner under it,
-// turning the radio on if it was off, and the game pauses while it is
-// open: Escape, B, a tap outside, the button or U again close it and play
-// goes on. Opened from the pause menu (U), closing it returns there. The
-// tuner: a power switch (as M), a dial across the FM band, its needle
-// dragged or tapped to a station (on the dial, the arrow keys step),
-// presets for each, and the station's own site.
-//
-// Beside the stations is the game's own score, the Soundtrack (sound.js):
-// chosen, it fades in as the station fades out, and its phrases are
-// fetched then, never before. Where the radio is not offered, it is the
-// only thing on the tuner.
-//
-// A station plays from its own servers, never through the game's. It fades
-// in once it comes in; between stations, while the needle moves, there is
-// soft static (grain.js). It plays while the page is on show and Music is on; off
-// or hidden, the stream is let go, so no data is spent on a tab nobody
-// hears. If a station stops sending, the radio tries its other stream, then
-// says No signal and tries again now and then; the game goes on without it.
 import './radio.css'
-import { dial, nearest, signal, playable, perHour, band, country, allowed } from './stations.js'
-import { grain } from './grain.js'
+import {stations} from './cnr.js'
+import {liveRadio} from './player.js'
 
-const key = 'swing-radio'
-const read = () => { try { return localStorage.getItem(key) } catch { return null } }
-const write = value => { try { localStorage.setItem(key,value) } catch {} }
-
-// Loudness: in play, under a checkpoint's chime, and in the pause menu.
-const LEVEL = {play:.7, dip:.35, menu:.85}
-// The static: faintly under a station that plays, and while the needle
-// moves between stations. Never while a station is only being asked for.
-const BED = .005, STATIC = .06
-// Seconds a station takes to fade in once it comes in.
-const FADE = .45
-// Seconds a live station may stand still; how long one may take to tune
-// in; and how long to wait before trying again after No signal.
-const STALL = 8, TUNE = 15000, RETRY = 45000
-
-// A small radio, drawn as the game's other marks are (ink.js).
+const key='swing-radio'
+const read=()=>{try{return localStorage.getItem(key)??(localStorage.getItem('ggbond-live-radio')==='off'?'score':null)}catch{return null}}
+const write=value=>{try{localStorage.setItem(key,value)}catch{}}
 const MARK = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.4 9.6 21.4 8.8l-.3 11.4-18.5.5ZM11 14.8a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm3-2.6h4.6v1.4H14Zm0 3.2h4.6v1.4H14Z"/><path class="line" d="M5.6 8.8 17.8 2.6"/></svg>'
-const WORD = {off:'关闭', waiting:'准备就绪', tuning:'正在调谐', live:'播放中', down:'无信号'}
-// The game's own score, as one more choice beside the stations.
-const SCORE = {id:'score', name:'游戏原声', kind:'蜘蛛侠客行', score:true}
-const mhz = value => value.toFixed(1)
-const at = value => (value-band.low)/(band.high-band.low)
+const WORD={off:'关闭',waiting:'准备就绪',tuning:'正在调谐',live:'播放中',down:'无信号，播放游戏原声'}
+const SCORE={id:'score',name:'游戏原声',kind:'蜘蛛侠客行',score:true}
+const band={low:0,high:stations.length-1}
+const at=value=>value/band.high
 
-// `sound`, the game's (its context, and Music); `paused()`, whether the game
-// is; `hold(on)` pauses it or lets it go on; `music()`, Music on or off;
-// `keep(node, back)`, the menu's, which holds the radio over its backdrop
-// while paused (keep.js).
-export function radio({sound, paused, hold, music, keep}) {
-  // The stations, none where the radio is not offered, and the score.
-  const list = allowed(country()) ? dial() : []
-  const sources = [...list, SCORE]
-  const home = list.find(s => s.home) ?? list[0]
-  let tuned = sources.find(s => s.id === read()) ?? home ?? SCORE
-  // Where the needle is, and what the radio is doing: 'off', 'waiting' (for
-  // a tap that lets it play), 'tuning', 'live' or 'down'.
-  let needle = (tuned.score ? home : tuned)?.mhz ?? band.low, status = 'off'
-  let element = null, chain = null, plain = false
-  let streams = [], tries = 0, since = 0, last = -1, still = 0, ticks = 0
-  let dip = 0, retry = 0, timer = 0, sweep = 0, held = null, moving = false
-  // Whether the tuner is open, and whether it paused the game itself.
-  let opened = false, solo = false, visible = false
-  // Until when a station that has come in is still fading in.
-  let fading = 0
-
-  const wanted = () => sound.music && !document.hidden
-
-  // ---- What plays it ----
-  function make() {
-    const el = new Audio()
-    el.crossOrigin = 'anonymous'
-    el.preload = 'none'
-    el.addEventListener('playing',()=>{ if (status === 'tuning') show('live') })
-    el.addEventListener('waiting',()=>{ if (status === 'live') { since = performance.now(); show('tuning') } })
-    el.addEventListener('error',()=>{ if (el.getAttribute('src') && status !== 'off') next() })
-    // A live stream never ends: one that does has dropped.
-    el.addEventListener('ended',()=>{ if (status !== 'off') next() })
-    return el
-  }
-  function play() {
-    clearTimeout(retry)
-    const ctx = sound.context
-    if (!ctx) return show('waiting')
-    // The score: the station, if one played, fades out as it fades in.
-    if (tuned.score) {
-      sound.soundtrack(true)
-      fading = performance.now()+FADE*4000
-      show('live')
-      setTimeout(()=>{ if (tuned.score) { release(); chain?.off() } },FADE*3000)
-      return
+// Keep the original dial and modal behavior, with the four-channel player
+// handling direct audio, HLS, and failover.
+export function radio({sound,paused,hold,music,keep,canOpen}){
+  const list=stations, sources=[...list,SCORE]
+  let tuned=sources.find(s=>s.id===read())??list[0]
+  let needle=tuned.score?0:list.indexOf(tuned),status='off'
+  let sweep=0,held=null,moving=false,opened=false,solo=false,visible=false
+  let changing=false,started=false
+  const player=liveRadio({sound,changed({state,current}){
+    if(changing)return
+    if(current){
+      if(current!==tuned&&!moving)needle=list.indexOf(current)
+      tuned=current
     }
-    sound.soundtrack(false)
-    element ??= make()
-    if (!chain && !plain) {
-      try { chain = grain(ctx,element) } catch { plain = true }
-    }
-    ctx.resume?.().catch(()=>{})
-    chain?.on()
-    streams = playable(tuned)
-    tries = 0
-    load()
-  }
-  // The lightest stream this browser plays, then the one after.
-  function load() {
-    const stream = streams[tries]
-    if (!stream) return down()
-    element.src = stream.url
-    since = performance.now()
-    last = -1
-    still = 0
-    show('tuning')
-    element.play().catch(error=>{
-      // A browser lets a stream start only from a tap or a key: the one after it.
-      if (error?.name === 'NotAllowedError' && element.getAttribute('src') === stream.url) {
-        release()
-        show('waiting')
-      }
-    })
-  }
-  function next() {
-    if (tuned.score) return
-    tries++
-    load()
-  }
-  // Nothing comes: quiet, and try again later.
-  function down() {
-    release()
-    chain?.off()
-    show('down')
-    retry = setTimeout(()=>{ if (wanted() && status === 'down') play() },RETRY)
-  }
-  // Let the stream go: stop it and drop its connection.
-  function release() {
-    if (!element?.getAttribute('src')) return
-    element.pause()
-    element.removeAttribute('src')
-    element.load()
-  }
-  function stop() {
-    clearTimeout(retry)
-    release()
-    chain?.off()
-    show('off')
-  }
-
-  // ---- What it sounds like ----
-  function loud() {
-    return paused() ? LEVEL.menu : performance.now() < dip ? LEVEL.dip : LEVEL.play
-  }
-  function mix(time = performance.now() < fading ? FADE : undefined) {
-    const near = tuned.score ? 0 : signal(Math.abs(needle-tuned.mhz))
-    const clear = status === 'live' ? near : 0
-    const on = !tuned.score && (status === 'live' || status === 'tuning')
-    // No burst as a station is asked for or comes in: static only while the
-    // needle moves, and a breath of it under a station that plays.
-    const noise = !on ? 0 : (moving ? STATIC*(1-near) : 0)+BED*clear
-    if (chain) chain.set({station:clear, noise, loud:on ? loud() : 0},time)
-    else if (element) element.volume = on ? loud()*clear : 0
-  }
-
-  // ---- While it plays: the level bars, a stall ----
-  function tick() {
-    if (tuned.score) return
-    if (status === 'live' && chain && !paused()) {
-      const levels = chain.bars()
-      bars.forEach((bar,i)=>bar.style.setProperty('--v',(.2+.8*levels[i]).toFixed(2)))
-    }
-    if (++ticks % 4) return
-    mix()
-    if (status === 'live') {
-      const t = element.currentTime
-      still = t === last ? still+1 : 0
-      last = t
-      if (still >= STALL) next()
-    } else if (status === 'tuning' && performance.now()-since > TUNE) next()
-  }
-  function watch() {
-    const on = !tuned.score && (status === 'live' || status === 'tuning')
-    if (on && !timer) timer = setInterval(tick,250)
-    if (!on && timer) {
-      clearInterval(timer)
-      timer = 0
-    }
-  }
-
-  function show(next) {
-    if (next === 'live' && status !== 'live') fading = performance.now()+FADE*4000
-    status = next
-    mix()
-    watch()
+    status={off:'off',loading:'tuning',live:'live',paused:'off',blocked:'waiting',unavailable:'down'}[state]
     paint()
-  }
+  }})
 
+  function play(){
+    if(document.hidden||!sound.music)return
+    started=true
+    if(tuned.score){
+      changing=true
+      player.stop()
+      changing=false
+      sound.soundtrack(true)
+      status='live'
+      paint()
+    }else player.tune(tuned)
+  }
   // ---- The pill, under the map, and the tuner under it ----
   const root = document.createElement('nav')
   root.className = 'ink-radio'
@@ -216,11 +55,11 @@ export function radio({sound, paused, hold, music, keep}) {
   const pill = root.querySelector('.radio-now'), bars = [...pill.querySelectorAll('.bars i')]
   const onOff = root.querySelector('.radio-switch')
   const tuner = root.lastElementChild
-  const scale = Array.from({length:Math.round((band.high-band.low)/.5)+1},(_,i)=>{
-    const f = band.low+i*.5, x = (at(f)*100).toFixed(2)
+  const scale = Array.from({length:41},(_,i)=>{
+    const f = i/2, x = (i*2.5).toFixed(2)
     return `M${x} ${f%2 === 0 ? 1 : f%1 === 0 ? 4 : 6.5}V10`
   }).join('')
-  const labels = [88,92,96,100,104,108].map(f=>`<span style="--at:${at(f).toFixed(4)}">${f}</span>`).join('')
+  const labels = list.map((s,i)=>`<span style="--at:${at(i).toFixed(4)}">${i+1}</span>`).join('')
   tuner.innerHTML = `
     <button class="radio-close" type="button" aria-label="关闭调谐器"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <button class="radio-power" type="button" aria-pressed="false">${MARK}<span>${list.length ? '电台' : '音乐'}</span><b></b></button>
@@ -233,74 +72,63 @@ export function radio({sound, paused, hold, music, keep}) {
       <div class="radio-glass">
         <svg class="radio-scale" aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="${scale}"/></svg>
         <div class="radio-labels" aria-hidden="true">${labels}</div>
-        ${list.map(s=>`<i class="radio-mark" data-station="${s.id}" style="--at:${at(s.mhz).toFixed(4)}"></i>`).join('')}
+        ${list.map(s=>`<i class="radio-mark" data-station="${s.id}" style="--at:${at(list.indexOf(s)).toFixed(4)}"></i>`).join('')}
         <i class="radio-needle"></i>
       </div>
     </div>
     <div class="radio-presets" role="group" aria-label="电台列表"${sources.length < 2 ? ' hidden' : ''}>${sources.map(s=>
-      `<button type="button" data-station="${s.id}" aria-pressed="false"${s.score ? ' class="radio-score"' : ''}><b>${s.name}</b><span>${s.score ? s.kind : mhz(s.mhz)}</span></button>`).join('')}</div>`
+      `<button type="button" data-station="${s.id}" aria-pressed="false"${s.score ? ' class="radio-score"' : ''}><b>${s.name}</b><span>${s.score ? s.kind : s.frequency ?? ''}</span></button>`).join('')}</div>`
   const q = s => tuner.querySelector(s)
   const knob = q('.radio-band'), glass = q('.radio-glass'), power = q('.radio-power')
 
   function paint() {
     const on = sound.music, score = !!tuned.score, name = list.length ? '电台' : '音乐'
     const look = !on ? 'off' : status === 'off' ? 'waiting' : status
-    const between = !score && Math.abs(needle-tuned.mhz) > .05
+    const between = moving
     // The pill.
     root.dataset.status = look
     root.dataset.source = tuner.dataset.source = score ? 'score' : 'radio'
     pill.querySelector('b').textContent = on ? tuned.name : name
-    pill.querySelector('.mhz').textContent = on && !score ? mhz(tuned.mhz) : ''
+    pill.querySelector('.mhz').textContent = on ? tuned.frequency ?? '' : ''
     pill.querySelector('em').textContent = look === 'live' || look === 'waiting' || look === 'off' ? '' : WORD[look]
     pill.setAttribute('aria-label',(!on ? `${name}：关闭` : score ? `音乐：${tuned.kind} ${tuned.name}，${WORD[look]}` :
-      `电台：${tuned.name} ${mhz(tuned.mhz)} FM，${WORD[look]}`)+'，打开调谐器')
+      `电台：${tuned.name} ${tuned.frequency ?? ''}，${WORD[look]}`)+'，打开调谐器')
     pill.title = `${name}：打开调谐器（U）`
     // The switch beside it, in words as well as its lamp.
     onOff.setAttribute('aria-pressed',String(on))
     onOff.setAttribute('aria-label',`${name}: ${on ? '开启' : '关闭'}`)
     onOff.title = `开关${name}（M）`
-    onOff.querySelector('span').textContent = on ? '开启' : '关闭'
+    onOff.querySelector('span').textContent = on ? 'ON' : 'OFF'
     // The tuner.
     tuner.dataset.status = look
     power.setAttribute('aria-pressed',String(on))
     power.setAttribute('aria-label',`${name}: ${on ? '开启' : '关闭'}`)
-    power.querySelector('b').textContent = on ? '开启' : '关闭'
-    q('.radio-freq b').textContent = score ? '' : mhz(needle)
+    power.querySelector('b').textContent = on ? 'ON' : 'OFF'
+    q('.radio-freq b').textContent = tuned.frequency?.split(' ')[0] ?? ''
+    q('.radio-freq small').hidden = !tuned.frequency
     q('.radio-name b').textContent = between ? '' : tuned.name
-    q('.radio-name span').textContent = between ? '正在搜索电台' : tuned.kind+' · '+WORD[look]
-    const link = q('.radio-site a'), stream = !score && ((status === 'live' && streams[tries]) || playable(tuned)[0])
-    q('.radio-site').hidden = score
+    q('.radio-name span').textContent = between ? '正在搜索电台' : [tuned.kind,WORD[look]].filter(Boolean).join(' · ')
+    const link = q('.radio-site a')
+    q('.radio-site').hidden = !tuned.listen
     link.href = tuned.listen ?? ''
     link.textContent = tuned.site ?? ''
-    q('.radio-site span').textContent = ' · 约 '+perHour(stream?.kbps ?? 64)+' MB/小时'
     glass.style.setProperty('--needle',at(needle).toFixed(4))
-    knob.setAttribute('aria-valuenow',mhz(needle))
-    knob.setAttribute('aria-valuetext',`${mhz(needle)} FM`+(between || score ? '' : `, ${tuned.name}`))
+    knob.setAttribute('aria-valuenow',String(Math.round(needle)))
+    knob.setAttribute('aria-valuetext',list[Math.round(needle)].name)
     for (const b of tuner.querySelectorAll('[data-station]'))
       b.setAttribute(b.tagName === 'BUTTON' ? 'aria-pressed' : 'data-on',String(b.dataset.station === tuned.id))
   }
 
   // ---- Tuning ----
-  // The needle sweeps to a station, the static rising as it leaves one and
-  // falling as it finds the one after, whose stream is asked for at once, so the
-  // static covers its first moments.
+  // The needle sweeps to the selected preset while its stream loads.
   function tune(station) {
     if (!station) return
-    // The score has no place on the dial: the needle stays where it was.
-    if (station.score) {
-      if (station !== tuned) {
-        tuned = station
-        write(tuned.id)
-        if (sound.music && status !== 'off') play()
-      }
-      return paint()
-    }
-    const from = needle, to = station.mhz, began = performance.now()
-    const time = Math.min(650,250+Math.abs(to-from)*30)
-    if (station !== tuned) {
-      tuned = station
+    const from = needle, to = station.score ? from : list.indexOf(station)
+    const began = performance.now(), time = 250
+    if(station!==tuned || status==='down' || status==='waiting'){
+      tuned=station
       write(tuned.id)
-      if (sound.music && status !== 'off') play()
+      if(sound.music)play()
     }
     cancelAnimationFrame(sweep)
     moving = Math.abs(to-from) > .05
@@ -308,7 +136,6 @@ export function radio({sound, paused, hold, music, keep}) {
       const k = Math.min(1,Math.max(0,(t-began)/time)), e = k < .5 ? 2*k*k : 1-(-2*k+2)**2/2
       needle = from+(to-from)*e
       if (k >= 1) moving = false
-      mix(.05)
       paint()
       if (k < 1) sweep = requestAnimationFrame(step)
     }
@@ -324,22 +151,21 @@ export function radio({sound, paused, hold, music, keep}) {
     cancelAnimationFrame(sweep)
     held = e.pointerId
     moving = true
+    knob.focus({preventScroll:true})
     knob.setPointerCapture?.(e.pointerId)
     needle = along(e.clientX)
-    mix(.05)
     paint()
     e.preventDefault()
   })
   knob.addEventListener('pointermove',e=>{
     if (e.pointerId !== held) return
     needle = along(e.clientX)
-    mix(.05)
     paint()
   })
   const letGo = e=>{
     if (e.pointerId !== held) return
     held = null
-    tune(nearest(needle,list).station)
+    tune(list[Math.round(needle)])
   }
   knob.addEventListener('pointerup',letGo)
   knob.addEventListener('pointercancel',letGo)
@@ -370,7 +196,7 @@ export function radio({sound, paused, hold, music, keep}) {
   // frame; from the pause menu it opens over the card.
   const dialog = document.querySelector('.ink-controls dialog')
   function open(focus) {
-    if (opened || !visible) return
+    if (opened || !visible || !canOpen()) return
     solo = !paused()
     // The menu moves the radio into its dialog as it opens (keep.js), so
     // the tuner opens after.
@@ -383,6 +209,7 @@ export function radio({sound, paused, hold, music, keep}) {
     pill.setAttribute('aria-expanded','true')
     // Off, it comes on: the pill is how the radio is found again.
     if (!sound.music) music()
+    else autoplay()
     paint()
     if (focus) (tuner.querySelector('.radio-presets:not([hidden]) [aria-pressed="true"]') ?? power).focus()
   }
@@ -392,6 +219,7 @@ export function radio({sound, paused, hold, music, keep}) {
     if (!opened) return false
     const was = solo
     opened = solo = false
+    held=null
     tuner.hidden = true
     root.classList.remove('open')
     dialog?.classList.remove('radio-solo')
@@ -432,34 +260,20 @@ export function radio({sound, paused, hold, music, keep}) {
     if (!on) close(true)
   }
 
-  // ---- The game's side ----
-  // After each change: Music or Sound turned off or on, the menu opened.
-  function sync() {
-    const want = wanted()
-    if (!want && status !== 'off') stop()
-    else if (want && (status === 'off' || status === 'waiting') && sound.context) play()
-    else mix()
+  function autoplay(){
+    if(sound.music && (status==='off'||status==='waiting') && sound.context)play()
+  }
+  function sync(){
+    if(!sound.music||document.hidden){
+      if(status!=='off'){
+        changing=true
+        player.stop()
+        changing=false
+        status='off'
+      }
+    }else if(started&&status==='off')play()
     paint()
   }
-  // A checkpoint's chime dips it for a moment.
-  function hear(news) {
-    if (news.type !== 'pass' || status !== 'live' || tuned.score) return
-    dip = performance.now()+1400
-    mix()
-    setTimeout(mix,1450)
-  }
-  // The first tap or key lets the stream start, or a refused one.
-  for (const type of ['pointerdown','keydown','touchend'])
-    addEventListener(type,()=>{
-      if (wanted() && (status === 'off' || status === 'waiting') && sound.context) play()
-    },{capture:true})
-  document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) { if (status !== 'off') stop() }
-    else if (wanted()) play()
-  })
-
   paint()
-  return {sync, hear, show:reveal, toggle, get open(){ return opened }, get status(){ return status }, get station(){ return tuned.id },
-    // Whether there are stations here, or the game's own score alone.
-    get offered(){ return list.length > 0 }}
+  return {sync,autoplay,show:reveal,toggle}
 }

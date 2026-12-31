@@ -1,10 +1,10 @@
-import {stations} from '../src/radio/cnr.js'
+import {cnrStations} from '../src/radio/cnr.js'
 
-const playlists=new Map(stations.map(({id,url})=>[id,url]))
+const playlists=new Map(cnrStations.map(({id,url})=>[id,url]))
 
 export async function radioStream(request,fetcher=fetch){
   const path=new URL(request.url).pathname
-  const match=/^\/radio\/([a-z]+)\/(index\.m3u8|\d{1,16}\.ts)$/.exec(path)
+  const match=/^\/(?:live|radio)\/([a-z]+)\/(index\.m3u8|\d{1,16}\.ts)$/.exec(path)
   const playlist=playlists.get(match?.[1])
   if(!playlist)return new Response(null,{status:404})
   if(request.method!=='GET')return new Response(null,{status:405,headers:{Allow:'GET'}})

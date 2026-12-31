@@ -58,7 +58,7 @@ export async function serve(build,port,host='127.0.0.1',bindings={},route=null){
   })
   function respond(request){
     const path=new URL(request.url).pathname
-    if(!staticBuild||path.startsWith('/radio/')||(bindings.PLAY&&/^\/(?:race\/|play|vitals)/.test(path))){
+    if(!staticBuild||/^\/(?:live|radio)\//.test(path)||(bindings.PLAY&&/^\/(?:race\/|play|vitals)/.test(path))){
       return worker.fetch(request,{ASSETS,...bindings})
     }
     return ['GET','HEAD'].includes(request.method)?ASSETS.fetch(request):new Response(null,{status:405})

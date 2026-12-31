@@ -1,6 +1,7 @@
 import {rng} from '../../batch.js'
 import {shops, trades, folds, marquee, groceryTenants} from './merchants.js'
 import {drinkSign, drinkSigns} from '../../drink-signs.js'
+import {restaurantRed,servesJiangxi} from '../../jx-sign.js'
 
 const ink = 0x343344
 const palettes = {
@@ -70,9 +71,11 @@ function counter(f,businesses,a,w,tenant,p,random) {
   const s=w*.5, x=a+s
   const cafe=i===6||i===19
   const brand=cafe ? drinkSign(f.seed+Math.round(x*512),{smallCity:true}) : -1
-  const branded=brand>=0||groceryTenants.has(i)
-  const hood={x,w:w-.06,h,fold,depth,night,sign:brand<0 ? i : shops.length+brand,
-    branded,tint:branded ? 0xffffff : tint,lining:drinkSigns[brand]?.ground ?? lining,
+  const jiangxi=[3,13,15,20,29].includes(i)&&servesJiangxi(f.seed+Math.round(x*512),'sunset')
+  const branded=jiangxi||brand>=0||groceryTenants.has(i)
+  const sign=jiangxi?shops.length+drinkSigns.length:brand<0?i:shops.length+brand
+  const hood={x,w:w-.06,h,fold,depth,night,sign,jiangxi,
+    branded,tint:branded ? 0xffffff : tint,lining:jiangxi?restaurantRed:drinkSigns[brand]?.ground ?? lining,
     top:night?4.18:4.02+random()*.2, glow:night?-1.46:fold?.14+random()*.24:-.55-random()*.4}
   if(branded)hood.glow=.22
   const sw=night?2.26:1.6+random()*.22

@@ -20,12 +20,13 @@ test('the keyboard page lists each key the game binds, and only those',()=>{
   assert.match(read('src/game/routes/plot.js'),/MAP_KEY = 'KeyN'/)
   assert.deepEqual(row('keyboard','城市大地图'),['N'])
   assert.deepEqual(row('keyboard','开关音乐'),['M'])
+  assert.deepEqual(row('keyboard','打开或关闭电台面板'),['U'])
   assert.deepEqual(row('keyboard','移动'),['W','A','S','D'])
   assert.deepEqual(row('keyboard','摆荡（按住）'),['E'])
-  assert.deepEqual(row('keyboard','排行榜'),['Tab'])
+  assert(!keysOf('keyboard').includes('Tab'))
   assert.deepEqual(row('keyboard','暂停'),['Esc','P'])
   // Nothing bound that the game does not have.
-  for (const key of keysOf('keyboard')) assert(!/^(B|K|L|O|I|Z|X|J|U)$/.test(key),key)
+  for (const key of keysOf('keyboard')) assert(!/^(B|K|L|O|I|Z|X|J)$/.test(key),key)
 })
 
 test('the gamepad page follows the standard pad as gamepad.js reads it',()=>{

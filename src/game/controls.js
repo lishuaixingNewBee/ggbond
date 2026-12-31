@@ -7,6 +7,7 @@ import { MAP_KEY } from './routes/plot.js'
 const shortcuts = {
   KeyP:'togglePause', Escape:'togglePause', Slash:'togglePause',
   KeyR:'reset', KeyV:'reset', KeyF:'face', KeyT:'face', KeyH:'hide', KeyM:'toggleMusic', KeyG:'dance',
+  KeyU:'openRadio',
   [MAP_KEY]:'map'
 }
 const actions = {
@@ -49,7 +50,7 @@ export function controls(canvas, config) {
   // `assist` is the view that follows by itself, `haptics` the pulse
   // under a pressed button, and `multiplayer` others in the city.
   const state = { paused:false, sound:false, music:false, night:false, hide:false, boundary:false, summit:false,
-    board:false, quality:'auto', assist:false, haptics:false, multiplayer:false }
+    quality:'auto', assist:false, haptics:false, multiplayer:false }
   // The saved settings, so the first frame does not announce them.
   state.sound = !!config.sound?.on
   state.music = !!config.sound?.music
@@ -86,14 +87,6 @@ export function controls(canvas, config) {
       return
     }
     const typing = e.isComposing || e.target.isContentEditable || e.target.matches?.('textarea, input, select')
-    // Tab opens and closes the leaderboard. Shift+Tab, and Tab in a text
-    // field, still move focus.
-    if (code === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
-      e.preventDefault()
-      reset()
-      if (!e.repeat) invoke('leaderboard')
-      return
-    }
     // OS shortcuts can swallow keyup, particularly on macOS.
     if (code === 'Tab' || e.metaKey || e.altKey) return reset()
     if (e.defaultPrevented || typing) return
@@ -128,6 +121,7 @@ export function controls(canvas, config) {
   }
 
   function sync(next) {
+    const resumed = state.paused && next.paused === false
     let dirty = false
     for (const key in state) {
       if (next[key] === undefined) continue
@@ -142,6 +136,9 @@ export function controls(canvas, config) {
       }
     }
     if (dirty) ui.update()
+    // A dialog restores focus to its opener when it closes. Give gameplay
+    // the keyboard again so Space jumps instead of pressing a HUD button.
+    if (resumed) canvas.focus({preventScroll:true})
   }
 
   function read() {

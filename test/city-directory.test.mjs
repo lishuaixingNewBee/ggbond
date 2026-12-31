@@ -6,6 +6,7 @@ import { locate } from '../src/world/uptown/marks/layout.js'
 import { layout } from '../src/world/uptown/market/layout.js'
 import { frontageStyle, shops } from '../src/world/uptown/market/merchants.js'
 import { drinkSigns } from '../src/world/drink-signs.js'
+import { roofStampPositions, stampWords } from '../src/world/company-stamps.js'
 
 test('both maps locate all four towers and distinct shops by their street frontage',()=>{
   for (const city of ['sunset','manhattan']) {
@@ -48,7 +49,7 @@ test('Sunset pins match the storefronts after reserving façades for signs',()=>
     if (!face.street) continue
     const {units}=layout(face,lot.district,frontageStyle(face),businesses)
     for (const {tenant,hood,x:offset} of units) {
-      if (hood.sign>=shops.length) {
+      if (hood.sign>=shops.length&&!hood.jiangxi) {
         assert(tenant===6 || tenant===19)
         const {name,brand}=drinkSigns[hood.sign-shops.length]
         brands.add(name)
@@ -62,6 +63,27 @@ test('Sunset pins match the storefronts after reserving façades for signs',()=>
   assert.deepEqual([...brands].sort(),['瑞幸咖啡','蜜雪冰城'])
   assert.equal(matched.size,mapped.length)
   assert(cafes>10)
+})
+
+test('both cities expose Jiangxi storefronts and two distinct roof stamps per tech company',()=>{
+  assert.deepEqual(stampWords.map(words=>words.join(' ').trim()),['抖音关注 被裁兄弟','李胖醒到此一游'])
+  for(const city of ['sunset','manhattan']){
+    const sites=directory(city)
+    const shops=sites.filter(site=>site.brand==='jiangxi')
+    assert.equal(shops.length,city==='sunset'?2:1,city)
+    assert(shops.every(site=>siteName(site).startsWith('江西小炒 · ')))
+    for(const site of sites.filter(site=>site.top!=null)){
+      const positions=roofStampPositions(city,site)
+      if(site.brand==='hospital'){
+        assert.deepEqual(positions,[])
+        continue
+      }
+      assert.equal(positions.length,2,site.brand)
+      const [[x,y,z],[a,,b]]=positions
+      assert(Math.abs(y-site.top)<.1&&Math.hypot(x-a,z-b)>5,site.brand)
+      assert.deepEqual(positions,roofStampPositions(city,site))
+    }
+  }
 })
 
 test('both brands are searchable with distinct pins on each map',()=>{

@@ -1,4 +1,4 @@
-import {preferredStation,randomStations,stationSource} from './cnr.js'
+import {preferredStation,stationOrder,stationSource} from './cnr.js'
 
 const hlsType='application/vnd.apple.mpegurl'
 const connectionTimeout=14000
@@ -60,11 +60,17 @@ export function liveRadio({sound,changed,make=()=>new Audio(),loadHls=()=>import
   async function connect(attempt,station){
     const {audio}=attempt
     try{
+      const source=stationSource(station,location.href)
+      if(!station.hls){
+        audio.src=source
+        await audio.play()
+        return
+      }
       // Chromium may report "maybe" for native HLS without being able to
       // play these cross-origin streams. Use its Media Source path instead.
       const native=audio.canPlayType(hlsType)
       if(native&&(!globalThis.MediaSource||globalThis.navigator?.vendor==='Apple Computer, Inc.')){
-        audio.src=station.url
+        audio.src=source
         await audio.play()
         return
       }
@@ -72,15 +78,13 @@ export function liveRadio({sound,changed,make=()=>new Audio(),loadHls=()=>import
       if(session!==attempt)return
       if(!Hls.isSupported()){
         if(!native)return fail(attempt)
-        audio.src=station.url
+        audio.src=source
         await audio.play()
         return
       }
       const hls=attempt.hls=new Hls({enableWorker:false,maxBufferLength:20,backBufferLength:10})
       hls.on(Hls.Events.ERROR,(_event,data)=>{if(data.fatal)fail(attempt)})
-      hls.once(Hls.Events.MEDIA_ATTACHED,()=>hls.loadSource(
-        stationSource(station,location.href,__RADIO_RELAY_URL__,__EDGE__)
-      ))
+      hls.once(Hls.Events.MEDIA_ATTACHED,()=>hls.loadSource(source))
       hls.once(Hls.Events.MANIFEST_PARSED,()=>audio.play().catch(error=>rejected(attempt,error)))
       hls.attachMedia(audio)
     }catch(error){rejected(attempt,error)}
@@ -91,18 +95,15 @@ export function liveRadio({sound,changed,make=()=>new Audio(),loadHls=()=>import
     release()
     publish('blocked')
   }
-  function shuffle(){
+  function tune(first=preferredStation){
     if(!sound.music) sound.toggleMusic()
     musicWasOn=sound.music
     enabled=true
-    const previous=state==='loading'||state==='live'?current:null
-    queue=randomStations(previous??preferredStation)
-    if(previous)queue.push(previous)
-    else queue.unshift(preferredStation)
+    queue=stationOrder(first)
     advance()
   }
   function autoplay(){
-    if(state==='off'&&sound.music&&!globalThis.document?.hidden)shuffle()
+    if(state==='off'&&sound.music&&!globalThis.document?.hidden)tune()
   }
   function stop(){
     enabled=false
@@ -122,9 +123,9 @@ export function liveRadio({sound,changed,make=()=>new Audio(),loadHls=()=>import
       }
     }else if(enabled&&(restarted||state==='paused')){
       const next=current??preferredStation
-      queue=[next,...randomStations(next)]
+      queue=stationOrder(next)
       advance()
     }
   }
-  return {autoplay,shuffle,stop,sync}
+  return {autoplay,tune,stop,sync}
 }

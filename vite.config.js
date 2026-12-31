@@ -225,12 +225,6 @@ export default defineConfig(({command,mode})=>{
   const target=outputs[mode]
   // The capture build adds a deterministic ?proof clock for replays and tests.
   const capture=mode==='capture'
-  const radioRelay=process.env.RADIO_RELAY_URL?.trim()
-  if(radioRelay){
-    const url=new URL(radioRelay)
-    if(!['http:','https:'].includes(url.protocol)||url.search||url.hash||url.username||url.password)
-      throw Error('RADIO_RELAY_URL must be an absolute HTTP(S) base URL, without a query or fragment.')
-  }
   const signup=process.env.SIGNUP==='on' && Boolean(process.env.SIGNUP_URL)
   if(!existsSync('out/pack.bin'))throw Error('Run npm run pack to prepare the scene.')
   // The city's sheet and the score, a file to a phrase.
@@ -261,7 +255,6 @@ export default defineConfig(({command,mode})=>{
     define:{
       __SCENE_PARTS__:JSON.stringify(parts),__PEOPLE__:JSON.stringify(people),__CAPTURE__:capture,__EDGE__:mode==='edge',
       __STATIC_RELEASE__:mode==='production',
-      __RADIO_RELAY_URL__:JSON.stringify(radioRelay||''),
       // Where the game lives and what it is called, for the race's share card.
       __SITE__:JSON.stringify({origin:site.origin,title:site.title}),
       // Origin allowed to report play counts, e.g. https://example.com. Empty disables it.

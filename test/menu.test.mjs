@@ -16,7 +16,7 @@ const order = text => [...text.matchAll(/<button\b([^>]*)>/g)].map(([,attrs])=>
 const between = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)))
 
 test('the card reads: Resume, the menu tiles, the settings, then the stub with Get Updates and the links',()=>{
-  assert.deepEqual(order(html),['resume','entry','board','map','controls','radio','reset','maker','leaveCourse',...SETTINGS.map(s=>s.do),'follow','support'])
+  assert.deepEqual(order(html),['resume','entry','map','controls','reset','maker','leaveCourse',...SETTINGS.map(s=>s.do),'follow','support'])
   const at = needle => html.indexOf(needle)
   assert(at('<header>') < at('class="actions"'))
   assert(at('class="actions"') < at('class="settings"'))
@@ -27,15 +27,14 @@ test('the card reads: Resume, the menu tiles, the settings, then the stub with G
   assert(at('class="settings"') < at('<footer class="stub">'))
   assert(at('<footer class="stub">') < at('class="news"'))
   assert.match(html,/<\/small>\s*<\/div><\/footer>\s*$/)
-  // The tiles' names, in order: Account (once Character), the
-  // Leaderboard, Map (once the course list), Controls and Restart.
+  // The menu offers only local gameplay actions.
   const tiles = between(html,'class="actions"','class="actions make"')
-  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['账号与装扮','排行榜','地图','操作指南','直播电台','重新开始'])
-  // Restart and the Leaderboard have their keys.
+  assert.deepEqual([...tiles.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['账号与装扮','地图','操作指南','重新开始'])
+  // Restart keeps its shortcut.
   assert.match(tiles,/data-do="reset"[^>]*aria-keyshortcuts="R"[\s\S]*<span>重新开始<\/span><kbd>R<\/kbd>/)
-  assert.match(tiles,/data-do="board"[^>]*aria-keyshortcuts="Tab"[\s\S]*<span>排行榜<\/span><kbd>Tab<\/kbd>/)
+  assert.doesNotMatch(tiles,/排行榜|data-do="board"/)
   // The three pages open as the game offers them.
-  for (const page of ['entry','map','controls','radio'])
+  for (const page of ['entry','map','controls'])
     assert.match(tiles,new RegExp('<button data-panel="'+page+'" type="button" aria-haspopup="dialog" hidden>'),page)
   // Under them, a row hidden until a course gives it something: Back to
   // builder in a test run, the way out of a linked course, its page.
@@ -175,11 +174,7 @@ test('the stub is on the pause card and the results alone',()=>{
   assert.match(panel,/<\/section>\n  \$\{stubMarkup\(__SIGNUP__\)\}`/)
   assert.match(panel,/fill\(get\(':scope > \.stub'\), 'results'\)/)
   assert.doesNotMatch(panel,/class="news"/)
-  // Shown with the results, hidden with the board.
-  assert.match(panel,/get\('\.board \.back'\)\.hidden = direct\n    get\(':scope > \.stub'\)\.hidden = true/)
-  assert.match(panel,/host\.dataset\.from = 'results'\n    get\(':scope > \.stub'\)\.hidden = false/)
-  // And back with them from the board, by its Back.
-  assert.match(panel,/results\.hidden = false\n      \/\/ [^\n]*\n      get\(':scope > \.stub'\)\.hidden = false/)
+  assert.doesNotMatch(panel,/榜单|排行榜|board\.js|data-go="board"/)
   assert.match(read('src/game/routes/race.css'),/\.ink-controls \.race>\.stub\[hidden\] \{display:none\}/)
   const main = read('src/main.js')
   assert.doesNotMatch(main,/signup-loading|stub\(/)

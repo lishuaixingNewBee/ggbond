@@ -4,13 +4,15 @@ import { layout } from './uptown/market/layout.js'
 import { frontageStyle, groceryTenants, shops } from './uptown/market/merchants.js'
 import { drinkSigns } from './drink-signs.js'
 import { manhattanDrinks } from './manhattan/drink-locations.js'
+import {restaurantName} from './jx-sign.js'
 
 export const names = {
   tencent:'腾讯', byte:'抖音', meituan:'美团',
   alibaba:'阿里巴巴', hospital:'曼哈顿第一人民医院', shop:'美宜佳',
+  jiangxi:restaurantName,
   ...Object.fromEntries(drinkSigns.map(({brand,name})=>[brand,name]))
 }
-const storeColours = {shop:'#ff8c83',luckin:'#8dceff',mixue:'#ffa5ca'}
+const storeColours = {shop:'#ff8c83',luckin:'#8dceff',mixue:'#ffa5ca',jiangxi:'#ff725e'}
 export const siteColour = item => storeColours[item.brand] ?? '#ffbd75'
 const street = -19.2
 const byCity = new Map()
@@ -34,7 +36,7 @@ function sunset() {
     const face = lot.faces.find(face=>face.dir==='-z')
     let cap = lot
     while (cap.upper) cap = cap.upper
-    return {...site(brand,cap.x,cap.z,face.x,face.z,face.yaw,face.width,cap.top),roofDepth:cap.d,label}
+    return {...site(brand,cap.x,cap.z,face.x,face.z,face.yaw,face.width,cap.top),roofDepth:cap.d,roofWidth:cap.w,label}
   })
   const businesses = shops.map(()=>[])
   for (const lot of ground) for (const face of lot.faces) {
@@ -50,14 +52,15 @@ function sunset() {
     for (const unit of units) {
       const grocery = groceryTenants.has(unit.tenant)
       const drink = drinkSigns[unit.hood.sign-shops.length]
-      if (!grocery && !drink) continue
+      const brand=unit.hood.jiangxi?'jiangxi':drink?.brand
+      if (!grocery && !brand) continue
       const x = face.x+unit.x*Math.cos(face.yaw), z = face.z-unit.x*Math.sin(face.yaw)
       const district = districts[lot.district]
       if (grocery) stores.push(site('shop',x,z,x,z,face.yaw,unit.w,null,district+(stores.length+1)+'店'))
       else {
-        const index = (drinkCounts.get(drink.brand) ?? 0)+1
-        drinkCounts.set(drink.brand,index)
-        drinks.push(site(drink.brand,x,z,x,z,face.yaw,unit.w,null,district+index+'店'))
+        const index = (drinkCounts.get(brand) ?? 0)+1
+        drinkCounts.set(brand,index)
+        drinks.push(site(brand,x,z,x,z,face.yaw,unit.w,null,district+index+'店'))
       }
     }
   }
@@ -88,11 +91,11 @@ const manhattanStores = [
 
 export function directory(city) {
   if (!byCity.has(city)) {
-    const counts = [0,0]
+    const counts = [0,0,0]
     byCity.set(city,city==='sunset' ? sunset() : [
       ...manhattanTowers.map(([brand,x,z,gx,gz,yaw,w,h])=>site(brand,x,z,gx,gz,yaw,w,street+h)),
       ...manhattanStores.map(([branch,x,z,yaw,w])=>site('shop',x,z,x,z,yaw,w,null,branch)),
-      ...manhattanDrinks.map(([index,x,z,yaw])=>site(drinkSigns[index].brand,x,z,x,z,yaw,0,null,++counts[index]+'号店'))
+      ...manhattanDrinks.map(([index,x,z,yaw])=>site(drinkSigns[index]?.brand??'jiangxi',x,z,x,z,yaw,0,null,++counts[index]+'号店'))
     ])
   }
   return byCity.get(city)

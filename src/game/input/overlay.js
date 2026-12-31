@@ -102,7 +102,7 @@ export function overlay(on, state, invoke, canPulse=false) {
     }
   }
   const showFull = paint
-  const actions = get('.actions'), leaders = get('.actions [data-do="board"]')
+  const actions = get('.actions'), resume = get('[data-do="resume"]')
   const pauseCard = get('article'), raceCard = get('article.race'), atlasCard = get('article.atlas')
   // The pages of the menu, each behind a tile of the main page: Account
   // ('entry'), Map ('map') and Controls ('controls').
@@ -145,7 +145,7 @@ export function overlay(on, state, invoke, canPulse=false) {
   function home() {
     if (!menu.open || panel.hidden) return false
     if (origin === 'race') view('race')
-    else view('menu', tiles[showing] || leaders)
+    else view('menu', tiles[showing] || resume)
     origin = 'menu'
     swatch()
     return true
@@ -164,12 +164,11 @@ export function overlay(on, state, invoke, canPulse=false) {
   // address is on the list it says so instead.
   const signup = __SIGNUP__ ? fill(get('article .stub'), 'menu') : null
   let raceKeys = null
-  // The Leaderboard is a tile when there is one. A setting shows only to
+  // A setting shows only to
   // the players it is for (a touch screen's own while touch is in use) and
   // where the device can do it. They share one row, or two when there are
   // too many for one: the count sets the columns (controls.css).
   function arrange() {
-    leaders.hidden = !state.board
     actions.dataset.n = [...actions.children].filter(b=>!b.hidden).length
     for (const [entry,button] of switches) button.hidden = !offered(entry,mode,device)
     const shown = switches.filter(([,button])=>!button.hidden).length
@@ -179,7 +178,7 @@ export function overlay(on, state, invoke, canPulse=false) {
   arrange()
   // The dialog shows the pause card, the race's results and leaderboard,
   // the offered panel or the big map. Back on the card, the focus goes to `to`.
-  function view(name, to=leaders) {
+  function view(name, to=resume) {
     menu.classList.toggle('card', name === 'menu')
     menu.dataset.page = name
     raceCard.hidden = name !== 'race'
@@ -247,7 +246,6 @@ export function overlay(on, state, invoke, canPulse=false) {
         place()
       }
     }
-    if (leaders.hidden === state.board) arrange()
     if (state.paused) signup?.paint()
     const {sound} = state, score = lastMusic
     lastMusic = state.music

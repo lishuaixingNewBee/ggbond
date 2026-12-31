@@ -22,12 +22,10 @@ import {figureShadows} from './player/shade.js'
 import {graphics,returns} from './graphics.js'
 import {looker} from './render/fault.js'
 import {vitals,refusal,family,unlinked} from './vitals.js'
-import {leaderboard,ownBest} from './game/routes/board.js'
 import {savedBest} from './game/routes.js'
 import {closet} from './game/closet.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
-import {usernameSection} from './game/routes/username.js'
 import {cityAddress,island,linkedMap,mapName,routedMap} from './map.js'
 import {watchForUpdates} from './update.js'
 import {budget} from './budget.js'
@@ -36,7 +34,7 @@ import {earlyMode} from './island/perf/early.js'
 import {courseButton,mapPanel} from './game/live.js'
 import {controlsPanel} from './game/input/guide.js'
 import {communityPanel,openingLine} from './game/input/community.js'
-import {radioPanel} from './radio/panel.js'
+import {radio as createRadio} from './radio/index.js'
 import {citySigns} from './world/city-signs.js'
 import {loadStoreMarks} from './world/store-marks.js'
 import {dancer} from './game/dances.js'
@@ -188,13 +186,6 @@ function join(who){
   return arrivals.get(who.id)
 }
 
-// The fastest finish this browser knows of: its own best splits, or its
-// best on the boards, in hundredths.
-function fastest(){
-  const times=[savedBest()?.at(-1),ownBest()].filter(t=>t>0)
-  return times.length?Math.min(...times):null
-}
-
 function realtime(ctx,game,wardrobe){
   const assist=cameraAssist(),pulse=haptics(),sense=lookSettings()
   // Both records carry the look played in: three short ids, nothing more.
@@ -204,9 +195,7 @@ function realtime(ctx,game,wardrobe){
   // One record per race attempt, beside the play counts and under their switch.
   const attempts=raceAttempts(stats,race,()=>({course:chosen.version,physics:chosen.physics,input:ui.device,
     assist:assist.on,tier:low?'low':'high',veteran:!!savedBest()}),looking)
-  // A finished run goes on the board from its results card.
-  const board=leaderboard()
-  let card=0,tabbed=false,prize=[]
+  let card=0,prize=[]
   // Local courses load the first time the editor or a course link opens.
   let courses=null,coming=null
   ending=()=>{
@@ -228,12 +217,10 @@ function realtime(ctx,game,wardrobe){
       // back to the page it was opened from.
       if(chart.showing&&chart.from!=='play')return shut(chart.from)
       state.paused=!state.paused
-      // Opening the menu is a moment to look for a board that was out of reach.
-      if(state.paused){stats?.idle();board.retry()}
+      if(state.paused)stats?.idle()
       // Closing the results card returns the city to free roam, with no
       // course until a restart.
       else{
-        tabbed=false
         if(race.finished)race.roam()
       }
       sync()
@@ -241,29 +228,13 @@ function realtime(ctx,game,wardrobe){
     quality(){gfx.cycle();sync()},
     toggleSound(){sound.toggle();sync()},
     toggleMusic(){sound.toggleMusic();radio.autoplay();sync()},
+    openRadio(){radio.toggle(true)},
     assist,
     sense,
     haptics:pulse,
     toggleAssist(){assist.set(!assist.on);sync()},
     toggleHaptics(){pulse.set(!pulse.on);sync()},
-    board(){tabbed=false;panel.board('menu')},
-    // Tab, from play or the pause menu: the leaderboard, and Tab again to leave it.
-    leaderboard(){
-      if(!board.available)return
-      if(panel.showing){
-        panel.back()
-        if(tabbed)this.togglePause()
-      }else{
-        tabbed=!state.paused
-        if(tabbed)this.togglePause()
-        panel.board(race.finished?'results':'menu',tabbed)
-      }
-    },
-    // The map's key, a click or tap on the corner map, Y on a gamepad,
-    // or the big map's Close: the big
-    // map over a still frame, as the leaderboard opens from play. Again, it
-    // goes back to play, or to the menu it was opened from. Not on the
-    // results card, nor in the moment before it comes up.
+    // Open the big map over a still frame, or return to the page it came from.
     map(){
       if(courses?.holds)return
       const step=door({showing:chart.showing,from:chart.from,paused:state.paused,viewing:ui.menu.viewing,
@@ -312,8 +283,9 @@ function realtime(ctx,game,wardrobe){
   }
   const ui=controls(canvas,actions)
   sound.soundtrack(true)
-  const radio=radioPanel(sound,sync,()=>page('radio'))
-  ui.menu.offer(radio.page,'radio')
+  const radio=createRadio({sound,paused:()=>state.paused,
+    hold(on){if(on!==state.paused)actions.togglePause()},
+    music:()=>actions.toggleMusic(),keep:ui.menu.keep,canOpen:()=>!courses?.holds})
   // Browsers grant audio playback on a key or a tap. Touch activation
   // arrives on release; mouse activation can start on press.
   for(const type of ['keydown','pointerdown','pointerup','touchend'])addEventListener(type,event=>{
@@ -322,9 +294,7 @@ function realtime(ctx,game,wardrobe){
   },{capture:true})
   // The Character panel, offered to the pause menu: a person, an outfit or a
   // rope color applies at once, on the figure behind it.
-  // The player's name, the leaderboard's, is its first section: changed
-  // there.
-  const character=outfitPanel({name:usernameSection({board}),wardrobe:{
+  const character=outfitPanel({wardrobe:{
     get list(){return wardrobe.list},
     get worn(){return wardrobe.worn},
     choose(id){
@@ -357,7 +327,7 @@ function realtime(ctx,game,wardrobe){
     }
   }})
   ui.menu.offer(character)
-  const panel=racePanel({host:ui.menu.raceCard,board,view:ui.menu.view,device:()=>ui.device,
+  const panel=racePanel({host:ui.menu.raceCard,view:ui.menu.view,
     outfits:()=>ui.menu.openPanel('race')})
   ui.menu.raceKeys=panel.navigate
   // Back from the big map to the page it was opened from: the Map page, or
@@ -387,7 +357,7 @@ function realtime(ctx,game,wardrobe){
   function travel(x,z){
     if(!roams())return
     // A run under way ends here, its attempt sent as a restart, as leaving
-    // the course sends it, with no time and no board entry, and the course
+    // the course sends it, with no recorded time, and the course
     // turned off. A player's course is left where the player
     // is, its start too, so that no run of it starts from the spot.
     if(running()||courses?.racing){
@@ -429,8 +399,6 @@ function realtime(ctx,game,wardrobe){
     race.roam()
     sync()
   }
-  board.on(e=>{if(e.type==='status')sync()})
-  board.probe()
   // The course button opens the Map page straight from play.
   // Paused already, on the main page or the results card, the same page
   // opens there, and its Back returns.
@@ -488,14 +456,12 @@ function realtime(ctx,game,wardrobe){
       }
       else if(news.type==='finish'){
         card=game.t+.2
-        // Any finish opens what it earns, board or no board.
         prize=wardrobe.finish(race.result.time)
       }
     }
   }
 
   function resume(){
-    tabbed=false
     ui.reset()
     state.paused=false
     sync()
@@ -503,7 +469,7 @@ function realtime(ctx,game,wardrobe){
   function sync(){
     radio.sync()
     ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,
-      boundary:game.motor.action.boundary,quality:quality.mode,board:board.available})
+      boundary:game.motor.action.boundary,quality:quality.mode})
     sound.update(game.listen())
     pending=0;lastStep=prev=performance.now()
     refresh=true
@@ -533,6 +499,7 @@ function realtime(ctx,game,wardrobe){
       if(finished)sayOpening=null
     }
     course.show(!ui.hide)
+    radio.show(!ui.hide)
     course.name(courses?.title)
     // A queued callback may predate a reset or resume.
     now=Math.max(now,prev)
@@ -653,7 +620,7 @@ async function start(){
     longest:Math.max(innerWidth,innerHeight,window.screen.width,window.screen.height)*devicePixelRatio})
   // Who this browser plays, their outfit and rope color, read before loading:
   // anyone but Rook brings a model of their own.
-  const wardrobe=closet({best:fastest})
+  const wardrobe=closet({best:()=>savedBest()?.at(-1)??null})
   const joining=join(wardrobe.person)
   let downloaded=0,built=0,loadError
   const loading=load(n=>{

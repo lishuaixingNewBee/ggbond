@@ -2,6 +2,7 @@ import {CanvasTexture} from 'three'
 import {rng} from '../../batch.js'
 import {lettering,marquees} from './letters.js'
 import {drawDrinkSign,drinkSigns} from '../../drink-signs.js'
+import {drawJiangxiSign} from '../../jx-sign.js'
 
 const ink='#211929',purple='#453247',brass='#ce8455',gold='#ffcb78',ivory='#fff2bb',teal='#529792',claret='#922f48'
 const orders=[teal,'#a65546','#506584','#9b883f','#d7a665',purple,'#ee7647','#ceb898','#83473d',claret]
@@ -636,7 +637,7 @@ export function plate(ctx) {
 
 export function brandPlate() {
   const sheet=document.createElement('canvas')
-  sheet.width=512*drinkSigns.length
+  sheet.width=2048
   sheet.height=128
   const c=sheet.getContext('2d')
   for(let i=0;i<drinkSigns.length;i++){
@@ -645,8 +646,10 @@ export function brandPlate() {
     drawDrinkSign(c,i,512,128)
     c.restore()
   }
+  c.translate(512*drinkSigns.length,0)
+  drawJiangxiSign(c,512,128)
   const texture=new CanvasTexture(sheet)
-  texture.name='Full-colour drink storefronts'
+  texture.name='Full-colour branded storefronts'
   texture.anisotropy=4
   return texture
 }

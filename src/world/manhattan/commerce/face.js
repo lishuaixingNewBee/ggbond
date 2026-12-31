@@ -1,4 +1,5 @@
 import {paints} from './lease.js'
+import {restaurantKind} from '../../jx-sign.js'
 
 export function print(b,l,r,y,t,z,kind,color,id,glow=0,start=0,end=1) {
   if (r-l<.003 || t-y<.003) return
@@ -74,10 +75,10 @@ export function title(b,q,half,y,z,t,d) {
   const h=Math.hypot(t-y,d-z)
   // The two full-colour cells are 4:1. Their shader extends the edge paint
   // on wide faces, keeping the logo and name together at the centre.
-  const branded=q.label===6||q.label===7
+  const branded=q.jiangxi||q.label===6||q.label===7
   const margin=branded?Math.min(0,.5-half/(h*4)):Math.min(0,.5-Math.min(.89,half/(h*7.5)))
   b.quad([-half,y,z],[half,y,z],[half,t,d],[-half,t,d],
-    {kind:3,color:q.ink[0],ao:1+q.label+96*paints.indexOf(q.ink),glow:q.lit?.012:0},
+    {kind:q.jiangxi?restaurantKind:3,color:q.ink[0],ao:1+q.label+96*paints.indexOf(q.ink),glow:q.lit?.012:0},
     [[margin,0],[1-margin,0],[1-margin,1],[margin,1]])
 }
 

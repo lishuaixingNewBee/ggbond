@@ -105,18 +105,17 @@ test('the Worker names the country on the page alone, and ?country= only off Clo
 
 test('the game starts on its bundled soundtrack with live radio available from the menu',()=>{
   const source = p => readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
-  assert.doesNotMatch(source('game/controls.js'),/KeyU|openRadio/)
-  assert.doesNotMatch(source('main.js'),/radio\/index/)
+  assert.match(source('game/controls.js'),/KeyU:'openRadio'/)
+  assert.match(source('main.js'),/radio\/index/)
   assert.match(source('main.js'),/sound\.soundtrack\(true\)/)
-  assert.match(source('main.js'),/ui\.menu\.offer\(radio\.page,'radio'\)/)
+  assert.match(source('main.js'),/radio\.toggle\(true\)/)
   assert.match(source('game/controls.js'),/KeyM:'toggleMusic'/)
 })
 
-test('the radio makes no crackle, and no static as a station is asked for', () => {
-  const grain = readFileSync(new URL('../src/radio/grain.js', import.meta.url), 'utf8')
+test('the original tuner is held over the native pause dialog', () => {
   const radio = readFileSync(new URL('../src/radio/index.js', import.meta.url), 'utf8')
-  assert.doesNotMatch(grain + radio, /crackle/i)
-  assert.match(radio, /const noise = !on \? 0 : \(moving \? STATIC\*\(1-near\) : 0\)\+BED\*clear/)
+  assert.match(radio, /class="radio-needle"/)
+  assert.match(radio, /keep\(root,/)
 })
 
 test('the source holds only the stations in the game, with nothing to strip as it is built', () => {

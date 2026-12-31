@@ -1,6 +1,7 @@
 import { rng } from '../../batch.js'
 import { bays, trim } from '../../borough/fronts.js'
 import { drinkSign } from '../../drink-signs.js'
+import { servesJiangxi } from '../../jx-sign.js'
 
 // The shop number is also the index of its painted display. The lower
 // shelf changes independently of the room behind the glass.
@@ -152,6 +153,7 @@ function shop(p,q,r,state) {
   // its neighbour's name after all six local shop signs have been used.
   const choice=(p.k*5+p.n*3+id*11+state.count[id]++)%6
   const brand=id===1 ? drinkSign(q.seed) : -1
+  q.jiangxi=(id===2||id===12)&&servesJiangxi(q.seed,'manhattan')
   q.label=id===1 ? 6+(brand>=0 ? brand : 2+choice%4) : id*6+choice
   const cafe=id===0 || id===1 || id===2 || id===12
   const stage=id===6 || id===13
@@ -163,6 +165,7 @@ function shop(p,q,r,state) {
   if (state.lastPaint===q.ink) q.ink=paints[pick(area.enamel,r)]
   state.lastPaint=q.ink
   if (brand>=0) q.ink=paints[brand===0 ? 3 : 8]
+  if (q.jiangxi) q.ink=paints[8]
   q.lit=stage || r()<(cafe?.62:.29)
   q.pair=stage||w>7.5&&r()<.32
   q.center=q.pair&&w>6.6&&r()<.58
