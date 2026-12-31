@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {stations,randomStations} from '../src/radio/cnr.js'
+import {stations,randomStations,stationSource} from '../src/radio/cnr.js'
 import {liveRadio} from '../src/radio/player.js'
 import {radioStream} from '../worker/radio.js'
 
@@ -12,6 +12,15 @@ test('shuffle keeps the three station identities and avoids the current channel'
   ])
   assert.deepEqual(randomStations(stations[0],()=>.99),stations.slice(1))
   assert.deepEqual(randomStations(stations[0],()=>0),stations.slice(1).reverse())
+})
+
+test('radio uses absolute source URLs independent of the game directory',()=>{
+  const station=stations.find(s=>s.id==='yyzs')
+  const page='https://gordanlee.cn/ai/ggbond/#/sunset'
+  assert.equal(stationSource(station,page),'https://ngcdn001.cnr.cn/live/yyzs/index.m3u8')
+  assert.equal(stationSource(station,page,'https://relay.example/radio'),'https://relay.example/radio/yyzs/index.m3u8')
+  assert.equal(stationSource(station,page,'',true),'https://gordanlee.cn/radio/yyzs/index.m3u8')
+  assert.equal(stationSource(station,'http://127.0.0.1:4175/ai/ggbond/'),'http://127.0.0.1:4175/radio/yyzs/index.m3u8')
 })
 
 test('live playback switches on failures, drops stale events, and restores the score if all fail',async()=>{

@@ -50,7 +50,7 @@ npm run build
 
 可以通过 `SITE_ORIGIN=https://example.com/ggbond npm run build` 设置分享卡片使用的正式地址。静态构建支持本地竞速与赛道编辑；在线排行榜需要配置仓库中的 Cloudflare Worker 与 D1。
 
-直播电台需要联网。支持原生 HLS 的浏览器直接连接央广；Chrome 等浏览器使用同源的 `/radio/` 路由。本地预览和仓库中的 Cloudflare Worker 提供该路由；纯静态站点可以同时接入这条路由，游戏会在直播不可用时回到自带原声。
+直播电台需要联网。纯静态构建默认使用央广的完整地址；由于央广的 CORS 设置，Chrome 等使用 HLS.js 的浏览器需要可访问的转发服务。本地预览和项目的 Cloudflare Worker 默认使用当前域名根路径下的 `/radio/`。部署在静态站点时，可以通过 `RADIO_RELAY_URL=https://your-relay.example/radio/ npm run build` 指定完整的转发地址；跨域转发服务需要允许游戏站点读取播放清单和音频分片。直播不可用时恢复游戏原声。
 
 ## 鸣谢与许可
 

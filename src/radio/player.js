@@ -1,4 +1,4 @@
-import {preferredStation,randomStations} from './cnr.js'
+import {preferredStation,randomStations,stationSource} from './cnr.js'
 
 const hlsType='application/vnd.apple.mpegurl'
 const connectionTimeout=14000
@@ -78,7 +78,9 @@ export function liveRadio({sound,changed,make=()=>new Audio(),loadHls=()=>import
       }
       const hls=attempt.hls=new Hls({enableWorker:false,maxBufferLength:20,backBufferLength:10})
       hls.on(Hls.Events.ERROR,(_event,data)=>{if(data.fatal)fail(attempt)})
-      hls.once(Hls.Events.MEDIA_ATTACHED,()=>hls.loadSource(new URL(`./radio/${station.id}/index.m3u8`,document.baseURI).href))
+      hls.once(Hls.Events.MEDIA_ATTACHED,()=>hls.loadSource(
+        stationSource(station,location.href,__RADIO_RELAY_URL__,__EDGE__)
+      ))
       hls.once(Hls.Events.MANIFEST_PARSED,()=>audio.play().catch(error=>rejected(attempt,error)))
       hls.attachMedia(audio)
     }catch(error){rejected(attempt,error)}
