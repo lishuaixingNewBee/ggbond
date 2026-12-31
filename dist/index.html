@@ -45,6 +45,11 @@
   #dawn[hidden],#dawn button[hidden]{display:none}
   @media(prefers-reduced-motion:reduce){:where(#dawn-progress)::before{animation:none}}
 </style>
+<script>
+// GitHub Pages publishes the repository root; the playable build lives in dist/.
+if(location.pathname.endsWith('/ggbond/')&&document.querySelector('link[href="/src/screen.css"]'))
+  location.replace(new URL('./dist/'+location.search+location.hash,location.href).href)
+</script>
   <link rel="stylesheet" crossorigin href="./assets/index-BvfzRy9P.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" crossorigin href="./assets/index-BvfzRy9P.css"></noscript>
 <style>
 #poster{position:fixed;inset:0;z-index:20;display:grid;place-items:center;width:100%;border:0;padding:0;cursor:pointer;
@@ -147,7 +152,7 @@
   const start=()=>{
     const game=document.createElement('script')
     game.type='module'
-    game.src="./assets/index-DlKPQEW1.js"
+    game.src="./assets/index-c792DUq0.js"
     document.head.append(game)
   }
   if(!(function framed(view = globalThis) {
