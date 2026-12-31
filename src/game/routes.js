@@ -72,13 +72,14 @@ export function createRoutes(ctx, own = chosen) {
   // The checkpoints are made now, hidden, so their programs build under the
   // loading screen with the city's rather than in the first frame of play.
   const marks = () => course[0].kind === 'sphere' ? spheres(ctx) : columns(ctx)
-  let trail = ctx.scene ? marks() : undefined, panel, orb, best, moved = false, away = 0, shown = 0
+  let trail = ctx.scene ? marks() : undefined, panel, orb, best, moved = false, waitMove = false, away = 0, shown = 0
   let result = null, frame = null, framed = false
   const news = []
 
   function clear(state='idle') {
     Object.assign(run,{state,mark:0,t:run.t||0,elapsed:0,passed:-Infinity,left:-Infinity,missed:-Infinity,
       splits:[],best,record:false,motor:null})
+    waitMove = false
     away = 0
   }
 
@@ -93,6 +94,18 @@ export function createRoutes(ctx, own = chosen) {
   function roam() {
     clear()
     run.roaming = true
+  }
+
+  // Teleported while the race waited on the start roof: keep the course
+  // armed for the next checkpoint, but hold the clock until the player
+  // moves. Teleporting away is not a run through the city.
+  function rearm(t) {
+    clear('ready')
+    moved = true
+    waitMove = true
+    run.passed = t
+    run.roaming = false
+    retitle()
   }
 
   // The title card again, as another course gives way to this one.
@@ -198,10 +211,19 @@ export function createRoutes(ctx, own = chosen) {
       return
     }
     if (run.state === 'left' && t-run.left > fadeTime) clear()
-    if (run.state === 'ready' && !inside(p)) {
-      clear('run')
+    if (run.state === 'idle' && !run.roaming && inside(p)) {
+      best ??= savedBest(key,length)
+      clear('ready')
       run.passed = t
-      news.push({type:'start'})
+    }
+    if (run.state === 'ready') {
+      const acted = !!(input && (input.x || input.y || input.jump || input.grip || input.dive))
+      if (!inside(p) && (!waitMove || acted)) {
+        waitMove = false
+        clear('run')
+        run.passed = t
+        news.push({type:'start'})
+      }
     }
     if (run.state === 'run') {
       run.elapsed += dt
@@ -285,7 +307,7 @@ export function createRoutes(ctx, own = chosen) {
     trail = panel = orb = null
   }
 
-  return {reset,roam,retitle,step,draw,painted,poll,dispose,chart,
+  return {reset,roam,rearm,retitle,step,draw,painted,poll,dispose,chart,
     // The start and the checkpoints, for the big map to draw.
     way:{start,course},
     get roaming(){return run.roaming},

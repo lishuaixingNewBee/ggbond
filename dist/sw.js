@@ -1,4 +1,4 @@
-const revision="03b2a4772ade6e5a5620d1a83e6f203d504e5d856dbb3e1e95e65b8320aac0b7"
+const revision="a35337850b7292e14b9d0f75914dc810ac6ba7f800306ea842a42bc7421926cf"
 const scope=self.registration.scope
 const prefix='ggbond:'+scope+':'
 const cacheName=prefix+revision

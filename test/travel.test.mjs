@@ -118,41 +118,60 @@ function race(){
   const record=tracker({uuid:()=>crypto.randomUUID(),send:data=>sent.push(data),ids:()=>({session:'s',player:'p'}),
     context:()=>({}),elapsed:()=>routes.elapsed,running:()=>routes.state === 'run'})
   let t=0
-  const at=(x,y,z)=>{
+  const at=(x,y,z,input={})=>{
     motor.position.set(x,y,z)
-    routes.step(t+=1/60,1/60,motor,{})
+    routes.step(t+=1/60,1/60,motor,input)
     for (let news; (news=routes.poll());) record.heard(news)
-    record.step(true,1/60)
+    record.step(!!(input.x||input.y||input.jump||input.grip||input.dive),1/60)
   }
   const through=([x,y,z,r])=>{at(x-r-6,y-1,z);at(x,y-1,z);at(x+r+6,y-1,z)}
-  // What a teleport does to the race (main.js): a run under way sent as a
-  // restart, then the restart's reset, then free roam.
-  const teleport=(x,y,z)=>{if(routes.state==='run')record.restart();routes.roam();routes.reset();routes.roam();at(x,y,z)}
+  // What a teleport does to the race (main.js): a run under way is sent as
+  // a restart and enters free roam; a race waiting on the roof stays armed
+  // at the new place until the player moves; free roam stays free roam.
+  const teleport=(x,y,z)=>{
+    if(routes.state==='run'){record.restart();routes.roam()}
+    const waiting=routes.state==='ready'
+    const roaming=routes.roaming || routes.state==='left' || routes.state==='done'
+    routes.reset()
+    if(waiting)routes.rearm(t)
+    else if(roaming)routes.roam()
+    at(x,y,z)
+  }
   return {routes,record,at,through,teleport,sent}
 }
 
-test('a teleport starts no run and records nothing, even onto the start or the course',()=>{
+test('a teleport while the race waits keeps the task armed and starts no run by itself',()=>{
   const r=race()
   // On the summit, the clock waiting.
   r.at(start.x,start.y,start.z)
   assert.equal(r.routes.state,'ready')
-  // To the start itself, then off it and through every checkpoint: no run.
-  r.teleport(start.x,start.y,start.z)
+  // Teleported off the roof: the race is still armed, no run started, no
+  // attempt sent, and the clock waits for the player to move.
+  r.teleport(rings[0][0]+40,rings[0][1],rings[0][2]+40)
+  assert.deepEqual([r.routes.state,r.routes.mark,r.routes.roaming,r.routes.finished],['ready',0,false,false])
+  assert.equal(r.routes.target, r.routes.way.course[0].point)
+  for (let i=0;i<60;i++) r.at(rings[0][0]+40,rings[0][1],rings[0][2]+40)
+  assert.equal(r.routes.elapsed,0)
+  assert.deepEqual(r.sent,[])
+  // Moving starts the race as leaving the start roof would.
+  r.at(rings[0][0]+42,rings[0][1],rings[0][2]+40,{y:1})
+  assert.deepEqual([r.routes.state,r.routes.mark],['run',0])
+})
+
+test('a teleport starts no run through the checkpoints and records nothing',()=>{
+  const r=race()
   r.at(start.x,start.y,start.z)
-  r.at(start.x+start.r+4,start.y-10,start.z)
-  for (const ring of rings) r.through(ring)
-  // To the first checkpoint and through the rest: no run either.
   r.teleport(rings[0][0],rings[0][1],rings[0][2])
   for (const ring of rings.slice(1)) r.through(ring)
-  assert.deepEqual([r.routes.state,r.routes.mark,r.routes.roaming,r.routes.finished],['idle',0,true,false])
+  assert.deepEqual([r.routes.state,r.routes.mark,r.routes.roaming,r.routes.finished],['ready',0,false,false])
   assert.deepEqual(r.sent,[])
-  // A restart away from the start makes nothing ready; the start does, and the run counts from there.
+  // A restart away from the start makes nothing ready; returning to the
+  // start does, and the run counts from there.
   r.routes.reset()
   r.at(rings[2][0],rings[2][1],rings[2][2])
-  r.at(rings[2][0]+1,rings[2][1],rings[2][2])
   assert.equal(r.routes.state,'idle')
-  r.routes.reset()
   r.at(start.x,start.y,start.z)
+  assert.equal(r.routes.state,'ready')
   r.at(start.x+start.r+4,start.y-10,start.z)
   assert.equal(r.routes.state,'run')
 })

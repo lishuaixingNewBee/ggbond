@@ -395,8 +395,11 @@ function realtime(ctx,game,wardrobe){
       return
     }
     heard()
+    const waiting=race.state==='ready'
+    const roaming=race.roaming||race.state==='left'||race.state==='done'
     game.reset({position:spot,heading:Math.PI+w.yaw,view:{yaw:w.yaw,pitch:.32,zoom:6.1},start:game.t})
-    race.roam()
+    if(waiting)race.rearm(game.t)
+    else if(roaming)race.roam()
     sync()
   }
   // The course button opens the Map page straight from play.
