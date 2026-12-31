@@ -1,10 +1,8 @@
 # Dependencies
 node_modules/
 
-# Local inputs and every generated file: the character model (out/scans/),
-# scene pack, audio, builds, screenshots and replays.
+# Local inputs and generated files outside the published dist/ build.
 out/
-dist/
 
 # Cloudflare
 .wrangler/

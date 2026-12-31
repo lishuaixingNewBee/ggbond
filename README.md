@@ -52,7 +52,7 @@ npm run dev
 npm run build
 ```
 
-构建输出到 `dist/`。将目录内容放到静态站点根目录或子目录即可。地图使用 `#/sunset` 和 `#/manhattan` 两条哈希路由，无需配置服务器路由重写。Service Worker 在 HTTPS 和本地回环地址上生效；部署时为 `sw.js` 设置 `Cache-Control: no-cache`，让浏览器及时发现更新。
+构建输出到 `dist/`。GitHub Pages 从 `main` 分支根目录发布，线上地址：<https://lishuaixingnewbee.github.io/ggbond/dist/>。将目录内容放到其他静态站点根目录或子目录也可运行。地图使用 `#/sunset` 和 `#/manhattan` 两条哈希路由，无需配置服务器路由重写。Service Worker 在 HTTPS 和本地回环地址上生效；部署时为 `sw.js` 设置 `Cache-Control: no-cache`，让浏览器及时发现更新。
 
 可以通过 `SITE_ORIGIN=https://example.com/ggbond npm run build` 设置分享卡片使用的正式地址。静态构建支持本地竞速与赛道编辑，个人最佳成绩保存在本机。
 
