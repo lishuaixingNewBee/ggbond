@@ -10,7 +10,7 @@ import worker from '../worker/index.js'
 
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
   '.woff2':'font/woff2','.woff':'font/woff','.mp3':'audio/mpeg','.ico':'image/x-icon','.png':'image/png',
-  '.jpg':'image/jpeg','.webp':'image/webp','.webmanifest':'application/manifest+json'}
+  '.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary','.webmanifest':'application/manifest+json'}
 
 // `route(request)`, if given, may answer a request before the Worker does,
 // with a Response, or leave it to the Worker with nothing.

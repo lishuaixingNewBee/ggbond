@@ -1,5 +1,5 @@
 import {Texture} from 'three'
-import {load,person} from './load.js'
+import {load} from './load.js'
 import {makeStage,makeRenderer} from './render/index.js'
 import {openContext,stillborn} from './render/open.js'
 import {release} from './render/release.js'
@@ -24,6 +24,7 @@ import {looker} from './render/fault.js'
 import {vitals,refusal,family,unlinked} from './vitals.js'
 import {savedBest} from './game/routes.js'
 import {closet} from './game/closet.js'
+import {ayakaLook} from './player/people/ayaka.js'
 import {webs,swatch} from './game/fiber/webs.js'
 import {racePanel} from './game/routes/panel.js'
 import {cityAddress,island,linkedMap,mapName,routedMap} from './map.js'
@@ -173,19 +174,6 @@ function fresh(old){
 }
 screen.querySelector('button').onclick=()=>location.reload()
 
-// Someone other than Rook: their model and their module, fetched together,
-// once. Without them, for any reason, Rook plays.
-const arrivals=new Map()
-function join(who){
-  if(!who.look)return Promise.resolve(null)
-  if(!arrivals.has(who.id))arrivals.set(who.id,Promise.all([person(who.id),who.look()])
-    .then(([asset,look])=>({id:who.id,asset,look})).catch(()=>{
-      arrivals.delete(who.id)
-      return null
-    }))
-  return arrivals.get(who.id)
-}
-
 function realtime(ctx,game,wardrobe){
   const assist=cameraAssist(),pulse=haptics(),sense=lookSettings()
   // Both records carry the look played in: three short ids, nothing more.
@@ -195,7 +183,7 @@ function realtime(ctx,game,wardrobe){
   // One record per race attempt, beside the play counts and under their switch.
   const attempts=raceAttempts(stats,race,()=>({course:chosen.version,physics:chosen.physics,input:ui.device,
     assist:assist.on,tier:low?'low':'high',veteran:!!savedBest()}),looking)
-  let card=0,prize=[]
+  let card=0
   // Local courses load the first time the editor or a course link opens.
   let courses=null,coming=null
   ending=()=>{
@@ -303,22 +291,7 @@ function realtime(ctx,game,wardrobe){
       refresh=true
       return answer
     },
-    // Only the people whose models were packed with this build.
-    people:wardrobe.people.filter(p=>!p.look||__PEOPLE__[p.id]),
     get person(){return wardrobe.person},
-    // Rook changes at once; anyone else once their model has arrived.
-    async cast(id){
-      const who=wardrobe.cast(id)
-      const joined=who.look?await join(who):null
-      if(who.look&&!joined)return wardrobe.cast(game.playing)
-      if(wardrobe.person!==who)return wardrobe.person
-      const next=game.swap(who.id,joined?.asset,joined?.look)
-      // Their own outfit, unless the player has picked one.
-      next.wear(wardrobe.worn)
-      release(ctx,next.root)
-      refresh=true
-      return who
-    },
     webs:webs.map(r=>({id:r.id,name:r.name,swatch:swatch(r)})),
     get web(){return wardrobe.web},
     dye(id){
@@ -452,14 +425,14 @@ function realtime(ctx,game,wardrobe){
   function heard(){
     for(let news;(news=race.poll());){
       attempts?.heard(news)
-      if(news.type==='start'){card=0;prize=[]}
+      if(news.type==='start')card=0
       else if(news.type==='pass'){
         sound.effect((bell,out)=>chime(bell,out,news.index,news.last))
         ui.rumble?.(news.last?.55:.2,news.last?.85:.5,news.last?140:65)
       }
       else if(news.type==='finish'){
         card=game.t+.2
-        prize=wardrobe.finish(race.result.time)
+        wardrobe.finish(race.result.time)
       }
     }
   }
@@ -578,8 +551,7 @@ function realtime(ctx,game,wardrobe){
       if(race.finished){
         state.paused=true
         stats?.idle()
-        panel.results(race.result,prize)
-        prize=[]
+        panel.results(race.result,[])
         sync()
       }
     }
@@ -621,15 +593,13 @@ async function start(){
   // sheets are sent. ?textures=full|0.5|ground:0.5,... asks for others, to compare.
   const sheets=sheetBudget({low,ask:params.get('textures'),
     longest:Math.max(innerWidth,innerHeight,window.screen.width,window.screen.height)*devicePixelRatio})
-  // Who this browser plays, their outfit and rope color, read before loading:
-  // anyone but Rook brings a model of their own.
   const wardrobe=closet({best:()=>savedBest()?.at(-1)??null})
-  const joining=join(wardrobe.person)
   let downloaded=0,built=0,loadError
+  const joining=ayakaLook().catch(error=>{loadError=error})
   const loading=load(n=>{
     downloaded=.2*n
     progress(built+downloaded)
-  },low,{sundown:sky,...art,...(island&&{flight:null})},sheets).then(scene=>{
+  },{sundown:sky,...art,...(island&&{flight:null})},sheets).then(scene=>{
     report?.stage('scene')
     return scene
   }).catch(error=>{loadError=error})
@@ -754,15 +724,14 @@ async function start(){
   await ctx.step('player')
   report?.stage('world')
   report?.phase('download')
-  const {asset}=await loading
+  await loading
   report?.phase('rest')
   stage('正在准备游戏…')
   progress(.87);await later()
   mark=perf.now()
-  const first=await joining
-  if(!first&&wardrobe.person.look)wardrobe.cast('rook')
-  const game=play(ctx,asset,first)
-  // The outfit and rope color this browser chose, on before the first frame.
+  const playerLook=await joining
+  if(loadError)throw loadError
+  const game=play(ctx,playerLook)
   game.actor.wear(wardrobe.worn)
   game.web(wardrobe.web)
   ctx.shapes.length=0

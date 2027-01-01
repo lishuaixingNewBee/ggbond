@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {model,standIn,flat,sewnFrom,buffers} from '../src/player/cut.js'
-import {people} from '../src/player/people/index.js'
 import {looks} from '../src/player/people/all.js'
 import {restain,outfits} from '../src/player/wardrobe.js'
 
@@ -66,9 +65,9 @@ test('a figure sewn in the worker comes back whole, its parts with it',()=>{
   assert.deepEqual([...back.parts],[1,2,3])
 })
 
-test('the cutting worker knows every person who can play',()=>{
-  assert.deepEqual(Object.keys(looks).sort(),people.map(p=>p.id).sort())
-  for(const p of people)if(p.look)assert.ok(Object.keys(looks[p.id]).length,p.id)
+test('the archived cutting profiles can still read old recordings',()=>{
+  assert.deepEqual(Object.keys(looks).sort(),['kai','nia','rook','tam'])
+  for(const id of ['kai','nia','tam'])assert.ok(Object.keys(looks[id]).length,id)
 })
 
 test('denim dyed a band of rows at a time is the denim dyed at once',()=>{

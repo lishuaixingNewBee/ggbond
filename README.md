@@ -1,14 +1,8 @@
-# GTA-蜘蛛侠客行
+# 中国人能飞
 
 一款在浏览器里玩的 3D 城市摆荡游戏。你可以从日落城的塔顶跃下，借蛛丝在楼宇间摆荡，飞越河面和桥梁，也可以在曼哈顿的街道与天台间寻找自己的路线。
 
-![GTA-蜘蛛侠客行实机演示](docs/gameplay.gif)
-
-原版 Swingverse 的城市画面：
-
-[![从布鲁克林的楼顶跃向夕阳](docs/swingverse-screenshot.jpg)](https://swingverse.app/)
-
-[![在城市楼宇之间摆荡](docs/swingverse-preview.webp)](https://swingverse.app/)
+![中国人能飞实机画面](share/card.jpg)
 
 ## 玩法
 
@@ -28,17 +22,10 @@
 
 ## 本地运行
 
-需要 Node.js 24、支持 WebGL 2 的浏览器，以及带 `libmp3lame` 的 FFmpeg。首次构建还需要 Blender 5.2 和 ImageMagick 来准备角色模型。
-
-从 Renderpeople 下载 `rp_carla_rigged_001_FBX.zip` 和 `rp_nathan_animated_003_walking_FBX.zip`，放在同一目录，然后运行：
+需要 Node.js 24、支持 WebGL 2 的浏览器，以及带 `libmp3lame` 的 FFmpeg。
 
 ```sh
 npm ci
-ARCHIVES=/path/to/renderpeople-zips
-BLENDER=/path/to/blender
-mkdir -p out/scans
-"$BLENDER" -b -noaudio -t 4 --factory-startup --disable-autoexec --python-exit-code 1 \
-  -P scripts/rig.py -- "$ARCHIVES" out/scans
 npm run pack
 npm run sound
 npm run dev
@@ -61,7 +48,6 @@ npm run build
 ## 鸣谢与许可
 
 - 特别鸣谢开源项目 Swingverse。游戏代码与原项目画作遵循 MIT 许可证。[Swingverse](https://swingverse.app/) · [LICENSE](LICENSE)
-- 角色模型需按 Renderpeople 的条款自行获取。仓库包含角色处理脚本。[免费模型](https://renderpeople.com/free-3d-people/) · [使用条款](https://renderpeople.com/general-terms-and-conditions/)
+- 当前角色模型和骨骼来源见[角色素材说明](art/people/ayaka/README.md)。
 - 曼哈顿数据来自纽约市开放数据；地标品牌标识归各自权利人所有。[NYC Open Data 条款](https://opendata.cityofnewyork.us/overview/#termsofuse) · [地图数据](data/island/) · [招牌素材](art/landmarks/README.md)
 - 旧版昵称过滤词源自 Shutterstock 的词表，采用 CC BY 4.0。[词表](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) · [许可](https://creativecommons.org/licenses/by/4.0/)
-- 可选角色制作脚本使用 MPFB 2（相关素材为 CC0 1.0）和 ICT Face Model（MIT）。[MPFB 2](https://github.com/makehumancommunity/mpfb2) · [ICT Face Model 许可](https://github.com/ICT-VGL/ICT-FaceKit)

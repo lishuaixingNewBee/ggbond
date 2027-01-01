@@ -17,6 +17,7 @@
 // approved or withdrawn, and to a newcomer those already in the room.
 import {RATE,REACH,LINE,MOST,UP_NAME,RENAMES,RENAME,readUp,readName,nameBytes,readState,writeState,blank,encodeFrame,encodeNames,
   encodeWelcome} from './wire.js'
+import {outfits} from '../player/wardrobe.js'
 
 // Real players in one room. Each sends RATE updates a second, and a
 // Durable Object is good for about a thousand a second: 200 at 5 a second.
@@ -40,8 +41,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v
 // Pull a received state into the city and the format, in place.
 export function tidy(s,box){
   s.x=clamp(s.x,box.x[0],box.x[1]);s.y=clamp(s.y,box.y[0],box.y[1]);s.z=clamp(s.z,box.z[0],box.z[1])
-  // Six outfits and six rope colors in the game; anything else is the first.
-  if(s.outfit>5)s.outfit=0
+  if(s.outfit>=outfits.length)s.outfit=0
   if(s.dye>5)s.dye=0
   if(s.hand){
     const d=Math.hypot(s.ax,s.ay,s.az)

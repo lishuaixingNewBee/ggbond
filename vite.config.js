@@ -13,10 +13,10 @@ import { headersFile, uploadable } from './worker/files.js'
 // change `origin` in a fork.
 const site={
   origin:(process.env.SITE_ORIGIN || 'http://127.0.0.1:4173').replace(/\/+$/,''),
-  title:'GTA-蜘蛛侠客行',
+  title:'中国人能飞',
   description:'在黄昏的城市高楼间摆荡，自由探索或挑战竞速路线。',
   image:'share/card.jpg',
-  imageAlt:'鲁克在黄昏的城市上空摆荡，夕阳映照河面与大桥。',
+  imageAlt:'新角色在黄昏的城市楼宇间摆荡。',
   // share/icon-16.png, -32.png, -48.png and -512.jpg
   icon:'share/icon',
   color:'#18152f',
@@ -69,7 +69,7 @@ function head(version){
     ...tags.map(([key,name,value])=>`<meta ${key}="${name}" content="${escape(value)}">`)].join('\n')
 }
 
-// The icon is Rook, rendered in the game. Each tab size has its own crop,
+// The icon is the player character, rendered in the game. Each tab size has its own crop,
 // tuned by hand so she still reads at 16 px; the large one serves the
 // touch and app icons. favicon.ico holds PNGs, which every current browser
 // reads. The icons are opaque: iOS shows black behind transparency.
@@ -96,7 +96,7 @@ async function icons(out){
   writeFileSync(out+'/apple-touch-icon.png',await draw(180))
   for(const size of [192,512])writeFileSync(out+`/icon-${size}.png`,await draw(size))
   writeFileSync(out+'/manifest.webmanifest',JSON.stringify({
-    name:site.title,short_name:'蜘蛛侠客行',lang:'zh-CN',start_url:'./',display:'standalone',
+    name:site.title,short_name:'中国人能飞',lang:'zh-CN',start_url:'./',display:'standalone',
     background_color:site.color,theme_color:site.color,
     icons:[
       {src:'./icon-192.png',sizes:'192x192',type:'image/png'},
@@ -232,8 +232,7 @@ export default defineConfig(({command,mode})=>{
   if(audio.some(name=>!existsSync('out/sound/'+name+'.mp3'))){
     throw Error('Run npm run sound to prepare the audio.')
   }
-  // Each pack is served in blocks named by its hash: the scene, and one
-  // per person besides Rook, fetched only when that person is chosen.
+  // The scene paintings are served in blocks named by their hash.
   const step=4*1024*1024, blocks=[]
   function split(pack){
     const slug=hash(pack).slice(0,16), parts=[]
@@ -244,8 +243,6 @@ export default defineConfig(({command,mode})=>{
     return parts
   }
   const parts=split(readFileSync('out/pack.bin'))
-  const people=Object.fromEntries((existsSync('out/people') ? readdirSync('out/people') : [])
-    .filter(f=>f.endsWith('.bin')).sort().map(f=>[f.slice(0,-4),split(readFileSync('out/people/'+f))]))
   const card=readFileSync(site.image)
   const version=hash(card).slice(0,10)
   return {
@@ -253,7 +250,7 @@ export default defineConfig(({command,mode})=>{
     envDir:false,
     publicDir:false,
     define:{
-      __SCENE_PARTS__:JSON.stringify(parts),__PEOPLE__:JSON.stringify(people),__CAPTURE__:capture,__EDGE__:mode==='edge',
+      __SCENE_PARTS__:JSON.stringify(parts),__CAPTURE__:capture,__EDGE__:mode==='edge',
       __STATIC_RELEASE__:mode==='production',
       // Where the game lives and what it is called, for the race's share card.
       __SITE__:JSON.stringify({origin:site.origin,title:site.title}),

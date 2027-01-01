@@ -72,7 +72,7 @@ body:has(.ink-controls dialog[open]>.panel:not([hidden])>.outfits)::after {backg
   .ink-controls .outfits .swatch i {width:40px;height:40px}
   .ink-controls .outfit-say {margin-top:0}
 }
-/* A phone on its side: all six outfits in one row. */
+/* A phone on its side: all outfits in one row. */
 @media (max-height:440px) and (min-width:540px) {
   .ink-controls .wardrobe {grid-template-columns:repeat(6,minmax(0,1fr))}
   .ink-controls .outfits .swatch {min-height:76px}
@@ -105,7 +105,7 @@ body:has(.ink-controls dialog[open]>.panel:not([hidden])>.outfits)::after {backg
   .ink-controls .outfits .swatch.web i {width:28px;height:28px;margin-bottom:1px}
 }
 /* The people: one row, a round portrait each over the name. */
-.ink-controls .people {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:2px}
+.ink-controls .people {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:2px}
 .ink-controls .outfits .swatch.person {min-height:76px;padding-block:4px 3px}
 .ink-controls .outfits .swatch.person i {
   width:52px;

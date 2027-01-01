@@ -15,7 +15,7 @@ export function study(ctx,game){
   const samples=[],names=['hip','spine_02','spine_03','neck','head','head_end','upperarm_l','lowerarm_l','hand_l','middle_01_l','upperarm_r','lowerarm_r','hand_r','middle_01_r','upperleg_l','lowerleg_l','foot_l','ball_l','upperleg_r','lowerleg_r','foot_r','ball_r']
   const w=new Vector3(),r3=v=>Math.round(v*1000)/1000,r4=v=>Math.round(v*1e4)/1e4
   function snap(){
-    const a=motor.action,root=game.actor.root,player=globalThis.rook,bones=player?.bones||[]
+    const {root,bones}=game.actor, a=motor.action
     const yaw=root.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw)
     const joints=[]
     for(const n of names){const b=bones.find(b=>b.name===n);if(!b){joints.push(0,0,0);continue}

@@ -7,7 +7,7 @@ const read=()=>{try{return localStorage.getItem(key)??(localStorage.getItem('ggb
 const write=value=>{try{localStorage.setItem(key,value)}catch{}}
 const MARK = '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2.4 9.6 21.4 8.8l-.3 11.4-18.5.5ZM11 14.8a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm3-2.6h4.6v1.4H14Zm0 3.2h4.6v1.4H14Z"/><path class="line" d="M5.6 8.8 17.8 2.6"/></svg>'
 const WORD={off:'关闭',waiting:'准备就绪',tuning:'正在调谐',live:'播放中',down:'无信号，播放游戏原声'}
-const SCORE={id:'score',name:'游戏原声',kind:'蜘蛛侠客行',score:true}
+const SCORE={id:'score',name:'游戏原声',kind:'中国人能飞',score:true}
 const band={low:0,high:stations.length-1}
 const at=value=>value/band.high
 

@@ -49,10 +49,10 @@ assert(first.length,'The build does not hold out/pack.bin')
 // as its own type and kept for good: scripts, styles, fonts, music and the
 // people's small faces. A kind of file not named here fails the test.
 const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff',
-  '.mp3':'audio/mpeg','.webp':'image/webp'}
+  '.mp3':'audio/mpeg','.webp':'image/webp','.glb':'model/gltf-binary'}
 // Jelly Games' card (src/jelly/), in a build with JELLY=on, has a picture too.
 const jelly=path=>/^\/assets\/(jelly|panel|cast)-/.test(path)
-const faces=assets.filter(path=>path.endsWith('.webp')&&!jelly(path))
+const faces=assets.filter(path=>/^\/assets\/ayaka-.*\.webp$/.test(path))
 for(const path of assets){
   assert(Object.hasOwn(types,extname(path)),'Unexpected public asset '+path)
   const disk=readFileSync(join(build,path))
@@ -790,7 +790,7 @@ async function desktop(page,responses){
   await entry.click()
   await page.locator('dialog article.panel .outfits').waitFor()
   await placed(page,'The Account page')
-  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.person),'rook')
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.person),'ayaka')
   // Each person shows a face, a file of the release, loaded with the panel.
   const pictures=await page.locator('dialog article.panel [data-person] img').evaluateAll(list=>
     Promise.all(list.map(img=>img.decode().then(()=>[new URL(img.src).pathname,img.naturalWidth],()=>[img.src,0]))))

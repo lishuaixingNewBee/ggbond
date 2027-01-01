@@ -277,6 +277,96 @@ export async function checkFooting(page){
       `Failed to cross the sawtooth at ${ridge} on foot`)
   }
 
+  // Follow a wall straight up, then check the dressed pose against the
+  // facade and the knees. Include the awning where the pose changes to vault.
+  const outfitClimb = await page.evaluate(async routes => {
+    const {game,draw}=window.study
+    const {actor}=game, previous=actor.outfit
+    const costume=actor.root.getObjectByName('Ayaka lightweight')
+    const dress=costume.getObjectByName('Ayaka knit dress')
+    const boots=costume.getObjectByName('Object_6')
+    const extras=['Object_7','Object_9','Object_10','Object_11'].map(name=>costume.getObjectByName(name))
+    const classicBoots=boots.geometry.index.count
+    actor.wear('ayaka-knit')
+    const knitLayers=dress.visible&&!dress.material.map&&extras.every(mesh=>!mesh.visible)&&
+      boots.geometry.index.count<classicBoots&&boots.geometry.index.count>0
+    actor.wear('ayaka-classic')
+    const classicLayers=!dress.visible&&extras.every(mesh=>mesh.visible)&&boots.geometry.index.count===classicBoots
+    actor.wear('ayaka-night')
+    const nightLayers=!dress.visible&&extras.every(mesh=>mesh.visible===(mesh.name!=='Object_9'))&&
+      boots.geometry.index.count===classicBoots
+    actor.wear('ayaka-knit')
+    const point=actor.root.position.clone(), before=point.clone(), from=point.clone()
+    const legs=['_l','_r'].map(side=>({
+      hip:actor.bones.find(b=>b.name==='upperleg'+side),
+      knee:actor.bones.find(b=>b.name==='lowerleg'+side),
+      start:point.clone(), axis:point.clone()
+    }))
+    function kneeDepth(p) {
+      return Math.max(0,...legs.map(({start,axis})=>{
+        const t=Math.max(0,Math.min(1,from.subVectors(p,start).dot(axis)/axis.lengthSq()))
+        return .073-from.copy(start).addScaledVector(axis,t).distanceTo(p)
+      }))
+    }
+    try {
+      const climb=routes.map(({position,yaw,run})=>{
+        draw({reset:true,position,view:{yaw},steps:0})
+        let frames=0, vaults=0, depth=0, penetration=0, uncorrected=0
+        for(let i=0;i<240;i++) {
+          const {mode}=draw({input:{y:1,run,locked:true}})
+          if(i%6 || (mode!=='wall'&&mode!=='vault'))continue
+          if(mode==='wall')frames++
+          else vaults++
+          for(const {hip,knee,start,axis} of legs)knee.getWorldPosition(axis).sub(hip.getWorldPosition(start))
+          for(const mesh of costume.children) {
+            if(!mesh.isSkinnedMesh||!mesh.visible)continue
+            const {position,ayakaRest}=mesh.geometry.attributes
+            for(let j=0;j<position.count;j+=5) {
+              mesh.getVertexPosition(j,point).applyMatrix4(mesh.matrixWorld)
+              depth=Math.max(depth,actor.limits.depth(point,.006))
+              if(mode!=='wall'||mesh.name!=='Ayaka knit dress'||ayakaRest.getY(j)>=1.04||
+                  ayakaRest.getY(j)<=.77||Math.abs(ayakaRest.getX(j))>.23)continue
+              mesh.applyBoneTransform(j,before.fromBufferAttribute(ayakaRest,j)).applyMatrix4(mesh.matrixWorld)
+              uncorrected=Math.max(uncorrected,kneeDepth(before))
+              penetration=Math.max(penetration,kneeDepth(point))
+            }
+          }
+        }
+        return {frames,vaults,depth,penetration,uncorrected}
+      })
+      draw({reset:true,position:[-1.5,0,13.5],view:{yaw:0},steps:0})
+      let runDepth=0
+      const {position,ayakaRest}=dress.geometry.attributes
+      for(let i=0;i<40;i++) {
+        draw({input:{y:1,run:true,locked:true}})
+        for(const {hip,knee,start,axis} of legs)knee.getWorldPosition(axis).sub(hip.getWorldPosition(start))
+        for(let j=0;j<position.count;j+=5) {
+          if(ayakaRest.getY(j)>=1.04)continue
+          dress.getVertexPosition(j,point).applyMatrix4(dress.matrixWorld)
+          runDepth=Math.max(runDepth,kneeDepth(point))
+        }
+      }
+      return {climb,knitLayers,classicLayers,nightLayers,runDepth}
+    } finally {
+      actor.wear(previous)
+    }
+  },[{position:[7.5,81,820.36],yaw:1.25,run:false},
+    {position:platform,yaw:south+approach,run:true},
+    {position:[764,-19,-798.6],yaw:0,run:false}])
+  assert(outfitClimb.knitLayers,'The knit dress should have its own material and hide the original accessories')
+  assert(outfitClimb.classicLayers,'Switching back should restore the original outfit')
+  assert(outfitClimb.nightLayers,'The navy outfit should retain its original bodice and accessories')
+  assert(outfitClimb.runDepth<.01,`Ayaka's knee penetrated the skirt while running by ${outfitClimb.runDepth} m`)
+  for(const {frames,depth} of outfitClimb.climb) {
+    assert(frames>=20,'Ayaka did not reach the climbing wall')
+    assert(depth<.01,`Ayaka's mesh penetrated a climbing wall by ${depth} m`)
+  }
+  for(const {penetration,uncorrected} of outfitClimb.climb.slice(0,2)) {
+    assert(uncorrected>.03,'The route must raise a knee through the uncorrected skirt')
+    assert(penetration<.01,`Ayaka's knee penetrated the skirt by ${penetration} m`)
+  }
+  assert(outfitClimb.climb[2].vaults>0,'Ayaka did not vault onto the awning')
+
   await checkFeel(page)
   await checkInland(page)
 }

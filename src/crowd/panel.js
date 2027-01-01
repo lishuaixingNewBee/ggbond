@@ -80,7 +80,7 @@ export function multiplayerPanel({online,toggle,people,live = ()=>null,city,citi
     const label = cities.find(c=>c.name === here.city)?.label ?? here.city
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({title:'蜘蛛侠客行',text:'来《蜘蛛侠客行》一起摆荡：'+label+'，房间 '+(here.index+1),url})
+        await navigator.share({title:'中国人能飞',text:'来《中国人能飞》一起摆荡：'+label+'，房间 '+(here.index+1),url})
         return
       } catch (e) {
         if (e?.name === 'AbortError') return

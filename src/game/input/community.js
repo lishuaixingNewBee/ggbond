@@ -4,7 +4,7 @@ import './community.css'
 
 const followQr = new URL('../../../art/community/douyin-qr.webp',import.meta.url).href
 const paymentQr = new URL('../../../art/community/v50-qr.webp',import.meta.url).href
-const rook = new URL('../../../art/community/rook-raised-hands.webp',import.meta.url).href
+import {character} from '../../player/people/index.js'
 
 export function communityPanel(kind) {
   const pay = kind === 'support'
@@ -15,7 +15,7 @@ export function communityPanel(kind) {
   node.setAttribute('aria-labelledby',id)
   const art = pay
     ? `<div class="pay-figure">
-         <img class="pay-hero" src="${rook}" alt="鲁克举着二维码">
+         <img class="pay-hero" src="${character.picture}" alt="游戏角色">
          <img class="pay-qr" src="${paymentQr}" alt="V我50 二维码">
          <span class="comic pay-line">V我 50</span>
        </div>`

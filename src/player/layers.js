@@ -30,12 +30,11 @@ const recolour = hex => {
 export function depth(uniforms) {
   return new T.ShaderMaterial({
     name:'Rook silhouette', side:T.DoubleSide, uniforms, colorWrite:false,
-    vertexShader:vertex, fragmentShader:'varying float piece; void main(){ if(abs(piece-2.)<.5) discard; gl_FragColor=vec4(1.); }'
+    vertexShader:vertex, fragmentShader:common + 'void main(){ if(hideHead())discard; gl_FragColor=vec4(1.); }'
   })
 }
 
 const common = /* glsl */`
-varying float piece;
 uniform float wind, time, paint, lit, night;
 varying float pocket;
 uniform vec3 sun, flow, curlLag, recognition;
@@ -45,6 +44,12 @@ varying vec2 mark, tex, polish;
 varying vec3 rest, toEye, surface;
 const int CLOTH = 0, INK = 1, METAL = 2, RIB = 3, COIL = 4, STROKE = 5;
 const int FACE = 6, HAND = 7, DENIM = 8, JACKET = 9, HOOD = 10, PRINT = 11, LEATHER = 12;
+uniform bool fittedHead;
+bool hideHead(){
+  int kind=int(swatch.w+.5);
+  return fittedHead && (kind==COIL || kind==FACE || (rest.y>1510. &&
+    (kind==LEATHER || kind==CLOTH || kind==METAL || kind==INK)));
+}
 `
 
 const vertex = common + /* glsl */`
@@ -54,7 +59,6 @@ attribute float occlusion;
 #include <skinning_pars_vertex>
 void main(){
   swatch=pigment;
-  piece=pigment.w;
   pocket=occlusion;
   rest=position*1000.;
   mark=brush.xy;
@@ -147,6 +151,7 @@ float ruling(float along){
   return (ss(.215+.35*freq,.105-.35*freq,cut)-.305)*ss(.55,.19,freq);
 }
 void main(){
+  if(hideHead())discard;
   int kind=int(swatch.w+.5);
   vec3 N=normalize(surface);
   vec3 V=normalize(toEye);

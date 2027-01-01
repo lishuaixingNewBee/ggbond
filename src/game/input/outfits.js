@@ -50,8 +50,7 @@ export function step(count, at, move) {
   return to < count ? to : at
 }
 
-// `wardrobe` lists the people (`people`), gives the one playing (`person`)
-// and changes them by id (`cast`, which answers once they have arrived);
+// `wardrobe` gives the current character (`person`);
 // it lists the sets ({set,open,ask}), gives the set worn and
 // chooses one by id, answering {set} or {set,locked}; it lists the rope
 // colors ({id,name,swatch}), gives the one in use (`web`) and changes it
@@ -75,7 +74,7 @@ export function outfitPanel({wardrobe, name = null}) {
   const grid = node.querySelector('.wardrobe'), say = node.querySelector('.outfit-say')
   const lines = node.querySelector('.webs'), cast = node.querySelector('.people')
   lines.innerHTML = webMarkup(wardrobe.webs,wardrobe.web.id)
-  cast.innerHTML = personMarkup(wardrobe.people,wardrobe.person.id)
+  cast.innerHTML = personMarkup([wardrobe.person],wardrobe.person.id)
   const backButton = node.querySelector('.back')
   if (name) node.querySelector('header').after(name.node)
   let drawn = '', back = () => {}
@@ -101,28 +100,19 @@ export function outfitPanel({wardrobe, name = null}) {
   const swatches = () => [...grid.children]
   const worn = () => grid.querySelector('[aria-pressed="true"]')
 
-  function choose(button) {
-    const {set,locked} = wardrobe.choose(button.dataset.outfit)
-    paint()
+  async function choose(button) {
     const name = button.querySelector('b').textContent
+    const result = await wardrobe.choose(button.dataset.outfit)
+    if(!result)return
+    const {set,locked}=result
+    paint()
     if (locked) tell(name+' · '+locked,true)
     else tell('已换上：'+set.name)
-  }
-  // Someone new may take a moment to arrive; the last one chosen wins.
-  let asked = null
-  async function call(id) {
-    const name = wardrobe.people.find(p=>p.id === id)?.name
-    asked = id
-    if (id !== wardrobe.person.id) tell('正在加载：'+name)
-    const who = await wardrobe.cast(id)
-    if (asked !== id) return
-    paint()
-    tell(who.id === id ? '当前角色：'+who.name : '无法加载角色：'+name)
   }
   node.addEventListener('click',e=>{
     if (e.target.closest('.back')) return back()
     const person = e.target.closest('[data-person]')
-    if (person) return call(person.dataset.person)
+    if (person) return tell('当前角色：'+wardrobe.person.name)
     const line = e.target.closest('[data-web]')
     if (line) {
       wardrobe.dye(line.dataset.web)

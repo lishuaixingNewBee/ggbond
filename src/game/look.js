@@ -1,14 +1,14 @@
 // How the player looks, in three short ids: who plays, the outfit and the
 // rope color. Each race attempt and play session record carries them, and
 // nothing else about the character. The Worker accepts only these ids.
-import { outfits } from '../player/wardrobe.js'
+import { outfits, ayakaOutfits } from '../player/wardrobe.js'
 import { webs } from './fiber/webs.js'
 
-// The people's ids, as a plain list the Worker can read without the people
-// themselves (a test keeps it equal to people/index.js).
+// The Worker also accepts character ids from previous releases.
 export const looks = {
-  person:['rook','tam','nia','kai'],
-  outfit:outfits.map(set=>set.id),
+  person:['rook','tam','nia','kai','ayaka'],
+  // Keep the old Ayaka outfit id for records already on the board.
+  outfit:[...outfits.map(set=>set.id),'ayaka',...ayakaOutfits.map(set=>set.id)],
   rope:webs.map(r=>r.id),
 }
 const keys = Object.keys(looks)
