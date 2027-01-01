@@ -2,7 +2,13 @@
 
 一款在浏览器里玩的 3D 城市摆荡游戏。你可以从日落城的塔顶跃下，借蛛丝在楼宇间摆荡，飞越河面和桥梁，也可以在曼哈顿的街道与天台间寻找自己的路线。
 
-![中国人能飞实机画面](share/card.jpg)
+![GTA-蜘蛛侠客行实机演示](docs/gameplay.gif)
+
+原版 Swingverse 的城市画面：
+
+[![从布鲁克林的楼顶跃向夕阳](docs/swingverse-screenshot.jpg)](https://swingverse.app/)
+
+[![在城市楼宇之间摆荡](docs/swingverse-preview.webp)](https://swingverse.app/)
 
 ## 玩法
 
