@@ -1,0 +1,30 @@
+.ink-controls .rooftop-listen {
+  width:min(100%,420px);
+  margin:auto;
+  color:var(--ink);
+  text-align:center;
+}
+.ink-controls .rooftop-listen h2 {
+  margin:6px 0 18px;
+  font-size:clamp(18px,4vw,26px);
+  line-height:1.4;
+}
+.ink-controls .listen-actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.ink-controls .rooftop-listen .listen-actions button {
+  min-height:42px;
+  padding:0 14px;
+  gap:7px;
+  font:800 15px/1 system-ui,sans-serif;
+  border:2px solid var(--ink);
+  border-radius:5px;
+  background:#fff7e5;
+  color:var(--ink);
+  box-shadow:2px 3px 0 var(--ink);
+}
+.ink-controls .rooftop-listen .listen-play {background:var(--sun)}
+.ink-controls .listen-play svg {width:15px;height:15px}

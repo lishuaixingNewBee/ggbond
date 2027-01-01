@@ -96,10 +96,10 @@ test('only the new character and her wardrobe are available after migrating an o
   const store=storage({[closetKey]:JSON.stringify({person:'rook',outfit:'tide',ayakaOutfit:'ayaka-night',rope:'gold',won:['finish']})})
   const c=closet({store,random:()=>.1})
   assert.equal(c.person.id,'ayaka')
-  assert.equal(c.worn,ayakaOutfits[2])
+  assert.equal(c.worn,ayakaOutfits[0],'a set saved before the checkpoint lock falls back until earned')
   assert.equal(c.web,web('gold'))
   assert.deepEqual(c.list.map(o=>o.set),ayakaOutfits)
-  assert.equal(c.choose('tide').set,ayakaOutfits[2])
+  assert.equal(c.choose('tide').set,ayakaOutfits[0])
   assert.equal(c.choose('ayaka-knit').set,ayakaOutfits[1])
   assert.equal(closet({store}).worn,ayakaOutfits[1])
   assert.equal(JSON.parse(store.data[closetKey]).person,undefined)
@@ -108,7 +108,7 @@ test('only the new character and her wardrobe are available after migrating an o
   assert.equal(closet({store:{get(){throw Error()},set(){throw Error()}},random:()=>.4}).person.name,'丽颖')
 })
 
-test('the new outfit swatches are named and open, and the worn set is pressed',()=>{
+test('the new outfit swatches are named, the last locked until three checkpoints, and the worn set pressed',()=>{
   const c=closet({store:storage()})
   const html=markup(c.list,c.worn.id)
   const buttons=html.match(/<button[^>]*>/g)
@@ -116,12 +116,44 @@ test('the new outfit swatches are named and open, and the worn set is pressed',(
   ayakaOutfits.forEach((o,i)=>{
     assert.ok(buttons[i].includes('data-outfit="'+o.id+'"'))
     assert.ok(buttons[i].includes('aria-pressed="'+(i===0)+'"'))
-    assert.ok(buttons[i].includes('aria-label="'+o.name+'"'))
-    assert.doesNotMatch(buttons[i],/aria-disabled/)
+    if(o.unlock){
+      assert.ok(buttons[i].includes('aria-label="'+o.name+'（未解锁）：'+asks[o.unlock]+'"'))
+      assert.match(buttons[i],/aria-disabled="true"/)
+    }else{
+      assert.ok(buttons[i].includes('aria-label="'+o.name+'"'))
+      assert.doesNotMatch(buttons[i],/aria-disabled/)
+    }
   })
+  assert.ok(buttons[2].includes('一次竞速中穿过 3 个检查点'))
+  assert.deepEqual(c.choose('ayaka-night'),{set:ayakaOutfits[0],locked:asks.checkpoints})
+  assert.equal(c.worn,ayakaOutfits[0])
   assert.equal(step(3,0,-1),2)
   assert.equal(step(3,2,1),0)
   assert.equal(step(3,1,-COLUMNS),-1)
+})
+
+test('passing three checkpoints unlocks the last outfit and keeps it unlocked',()=>{
+  const store=storage()
+  const c=closet({store})
+  assert.equal(c.list[2].open,false)
+  assert.deepEqual(c.checkpoint(2),[])
+  assert.equal(c.list[2].open,false)
+  assert.deepEqual(c.checkpoint(3),[ayakaOutfits[2]])
+  assert.equal(c.list[2].open,true)
+  assert.equal(c.list[2].ask,asks.checkpoints)
+  assert.deepEqual(JSON.parse(store.data[closetKey]).won,['checkpoints'])
+  assert.deepEqual(c.choose('ayaka-night'),{set:ayakaOutfits[2]})
+  assert.equal(c.worn,ayakaOutfits[2])
+  const again=closet({store})
+  assert.equal(again.worn,ayakaOutfits[2])
+  assert.equal(again.list[2].open,true)
+  assert.deepEqual(again.checkpoint(3),[],'unlocks only once')
+  // Saving a locked set before this rule does not wear it until earned.
+  const old=storage({[closetKey]:JSON.stringify({ayakaOutfit:'ayaka-night',won:['finish']})})
+  const fallback=closet({store:old})
+  assert.equal(fallback.worn,ayakaOutfits[0])
+  assert.equal(fallback.list[2].open,false)
+  assert.equal(JSON.parse(old.data[closetKey]).ayakaOutfit,undefined)
 })
 
 test('rope colors: white first, blue by default, each named, kept with the outfit',()=>{

@@ -7,7 +7,9 @@ export const closetKey = 'swing-character'
 // Hundredths of a second, as the race keeps time: 1:30.00.
 export const goldTime = 9000
 // What a locked set asks for, in words.
-export const asks = {finish:'完成一次竞速', gold:'在 1 分 30 秒内完赛'}
+export const asks = {finish:'完成一次竞速', gold:'在 1 分 30 秒内完赛', checkpoints:'一次竞速中穿过 3 个检查点'}
+export const checkpointUnlock = 3
+const open = (set, won) => !set.unlock || won.has(set.unlock)
 
 // What a best time earns. `best` is in hundredths, or null without a finish.
 export function earned(best) {
@@ -42,24 +44,27 @@ export function closet({store = browser, best = ()=>null, random = Math.random} 
   try { text = store.get(closetKey) } catch { /* Storage blocked. */ }
   const saved = parse(text)
   const person = {...character,name:saved.name ?? characterNames[Math.floor(random()*characterNames.length)]}
-  let picked = ayakaOutfits.find(set=>set.id === saved.outfit)
   let line = web(saved.rope) || plain, dyed = !!saved.rope
   const won = new Set(saved.won)
   let fastest
   try { fastest = best() } catch { /* No record to read. */ }
   for (const result of earned(fastest)) won.add(result)
+  const wanted = ayakaOutfits.find(set=>set.id === saved.outfit)
+  let picked = wanted && open(wanted, won) ? wanted : null
   function keep() {
     const record = {name:person.name,won:[...won]}
     if (picked) record.ayakaOutfit = picked.id
     if (dyed) record.rope = line.id
     try { store.set(closetKey,JSON.stringify(record)) } catch { /* This page only. */ }
   }
-  if (!saved.name || won.size !== saved.won.length) keep()
-  const list = ayakaOutfits.map(set=>({set,open:true,ask:''}))
+  if (!saved.name || won.size !== saved.won.length || (wanted && wanted !== picked)) keep()
+  const worn = () => picked ?? ayakaOutfits[0]
   return {
     person,
-    get worn() { return picked ?? ayakaOutfits[0] },
-    list,
+    get worn() { return worn() },
+    get list() {
+      return ayakaOutfits.map(set=>({set,open:open(set,won),ask:set.unlock ? asks[set.unlock] : ''}))
+    },
     webs,
     get web() { return line },
     dye(id) {
@@ -73,16 +78,27 @@ export function closet({store = browser, best = ()=>null, random = Math.random} 
     },
     choose(id) {
       const next = ayakaOutfits.find(set=>set.id === id)
-      if (next && next !== picked) {
+      if (!next) return {set:worn()}
+      if (!open(next, won)) return {set:worn(), locked:asks[next.unlock]}
+      if (next !== picked) {
         picked = next
         keep()
       }
-      return {set:picked ?? ayakaOutfits[0]}
+      return {set:worn()}
     },
     finish(time) {
       const before = won.size
       for (const result of earned(time)) won.add(result)
       if (won.size !== before) keep()
+    },
+    // Called as each checkpoint is passed, with the count reached this run.
+    // Reaching three unlocks any set that asks for it, for good.
+    checkpoint(count) {
+      if (count < checkpointUnlock || won.has('checkpoints')) return []
+      won.add('checkpoints')
+      const fresh = ayakaOutfits.filter(set=>set.unlock === 'checkpoints')
+      if (fresh.length) keep()
+      return fresh
     }
   }
 }

@@ -2,6 +2,7 @@ import { locate } from './marks/layout.js'
 import { press } from './marks/atlas.js'
 import { billboard, playbill, print } from './marks/frames.js'
 import { marquee } from './marks/marquees.js'
+import { stampTexture } from './summit/stamp.js'
 
 // Edges of the painted field. A hoist or a stair bay sometimes runs
 // the full height of the building next to the sign.
@@ -65,7 +66,9 @@ export function marks(kit) {
   const atlas=press(kit.ctx.low)
   kit.layer('posters',{map:atlas.map,shadow:false,alphaTest:.435})
   sites.rooftop.forEach((f,i)=>{
-    if(f && f.r.board===f.dir) billboard(kit,f,atlas.rooftop[i],i)
+    if(!f || f.r.board!==f.dir) return
+    if(i===0) kit.layer('billboard stamp',{map:stampTexture(),shadow:false,transparent:true,alphaTest:.025})
+    billboard(kit,f,atlas.rooftop[i],i)
   })
   sites.poster.forEach((f,i)=>{
     if(!f) return

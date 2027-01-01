@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { gzipSync } from 'node:zlib'
 import sharp from 'sharp'
 import { framed, fullGame, newTab, plainClick, tabKey, guardLink } from './src/card.js'
 import { count as phrases } from './src/sound/phrases.js'
@@ -17,8 +18,7 @@ const site={
   description:'在黄昏的城市高楼间摆荡，自由探索或挑战竞速路线。',
   image:'share/card.jpg',
   imageAlt:'新角色在黄昏的城市楼宇间摆荡。',
-  // share/icon-16.png, -32.png, -48.png and -512.jpg
-  icon:'share/icon',
+  icon:'share/skyline-flight.svg',
   color:'#18152f',
   // The X account credited on cards. Optional.
   handle:null,
@@ -69,13 +69,12 @@ function head(version){
     ...tags.map(([key,name,value])=>`<meta ${key}="${name}" content="${escape(value)}">`)].join('\n')
 }
 
-// The icon is the player character, rendered in the game. Each tab size has its own crop,
-// tuned by hand so she still reads at 16 px; the large one serves the
-// touch and app icons. favicon.ico holds PNGs, which every current browser
-// reads. The icons are opaque: iOS shows black behind transparency.
+// Rasterize the original vector mark for each browser and installation size.
 async function icons(out){
+  const logo=readFileSync(site.icon)
+  const draw=size=>sharp(logo,{density:192}).resize(size,size).png().toBuffer()
   const sizes=[16,32,48]
-  const images=sizes.map(size=>readFileSync(`${site.icon}-${size}.png`))
+  const images=await Promise.all(sizes.map(draw))
   const header=Buffer.alloc(6+16*sizes.length)
   header.writeUInt16LE(1,2)
   header.writeUInt16LE(sizes.length,4)
@@ -91,8 +90,6 @@ async function icons(out){
     offset+=images[i].length
   })
   writeFileSync(out+'/favicon.ico',Buffer.concat([header,...images]))
-  const large=readFileSync(`${site.icon}-512.jpg`)
-  const draw=size=>sharp(large).resize(size,size,{kernel:'lanczos3'}).removeAlpha().png({compressionLevel:9,palette:true,quality:92,dither:.6}).toBuffer()
   writeFileSync(out+'/apple-touch-icon.png',await draw(180))
   for(const size of [192,512])writeFileSync(out+`/icon-${size}.png`,await draw(size))
   writeFileSync(out+'/manifest.webmanifest',JSON.stringify({
@@ -287,6 +284,12 @@ export default defineConfig(({command,mode})=>{
         // bytes and are unpacked independently by src/island/worker.js.
         const index=JSON.parse(readFileSync(out+'/island/index.json','utf8'))
         if(!index.tiles.length)return
+        // Serve the same compressed street plan on static and edge hosts.
+        const planPath=out+'/island/plan.json'
+        const plan=gzipSync(readFileSync(planPath),{level:9})
+        index.files.plan='plan-'+hash(plan).slice(0,16)+'.bin'
+        writeFileSync(out+'/island/'+index.files.plan,plan)
+        unlinkSync(planPath)
         const entries=[],chunks=[];let offset=0
         for(const entry of index.tiles){
           const name=entry[2],bytes=readFileSync(out+'/island/'+name)

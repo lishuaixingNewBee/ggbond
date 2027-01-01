@@ -7,6 +7,7 @@
 // them as they are built.
 export function asks({index,path,low,paced = 0}) {
   const {grid,bands,files} = index, base = String(path(files.base)), far = String(path(files.far))
+  const plan = files.plan ? String(path(files.plan)) : null
   return {
     base:() => ({kind:'base',url:base}),
     // The far outlines of regions of tiles, whole; simple: their boxes
@@ -15,6 +16,7 @@ export function asks({index,path,low,paced = 0}) {
       ...simple ? {simple:true} : {},...towers ? {towers:true} : {},...paced && regions.length > 1 ? {paced} : {}}),
     // entry: a tile's, from the index; detail: which of its layers.
     tile:(entry,detail = 'base') => ({kind:'tile',url:String(path(entry[2])),bands,base,low,detail,
+      ...plan ? {plan} : {},
       ...index.files.pack ? {pack:String(path(index.files.pack)),name:entry[2]} : {}}),
     // A tile that could not be built: its boxes from the far tier.
     solid:(i,j) => ({kind:'solid',url:far,grid,bands,i,j})

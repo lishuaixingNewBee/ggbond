@@ -1,8 +1,10 @@
-// The island map loads its tile index and its street plan as plain files;
-// both must come through the Worker, or the map cannot start.
+// The island map loads its tile index and street plan as separate files.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {gzipSync} from 'node:zlib'
 import worker from '../worker/index.js'
+import {planResponse} from '../src/island/plan.js'
+import {planFile} from '../src/island/planFile.js'
 
 const ASSETS={async fetch(request){
   const {pathname}=new URL(request.url)
@@ -24,6 +26,26 @@ test('island tiles are served and kept; other island files are not',async()=>{
   assert.equal(tile.status,200)
   assert.match(tile.headers.get('Cache-Control'),/immutable/)
   assert.equal((await get('/island/secret.txt')).status,404)
+})
+
+test('a compressed street plan is served intact for both page and tile readers',async()=>{
+  const path='/island/plan-0123456789abcdef.bin'
+  const table={fields:[],rows:[]}
+  const data={version:3,streets:table,junctions:table,blocks:table,shore:table,piers:table}
+  const payload=gzipSync(JSON.stringify(data))
+  const original=globalThis.fetch
+  globalThis.fetch=request=>worker.fetch(new Request(request),{ASSETS:{
+    fetch:async()=>new Response(payload)
+  }})
+  try{
+    const url='https://example.com'+path
+    const served=await fetch(url)
+    assert.equal(served.headers.get('Content-Type'),'application/octet-stream')
+    assert.match(served.headers.get('Cache-Control'),/immutable/)
+    assert.deepEqual(await (await planResponse(url)).json(),data)
+    const tile=planFile(await (await planResponse(url)).arrayBuffer())
+    assert.deepEqual(tile.near(0,0).streets,[])
+  }finally{globalThis.fetch=original}
 })
 
 test('a missing island file fails by its name and status',async()=>{

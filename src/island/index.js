@@ -269,7 +269,7 @@ export async function island(ctx,progress) {
   const index = await needJSON(path('index.json'))
   await progress?.(.07)
   // The streets and blocks of the whole island, for its traffic.
-  const planning = loadPlan(path('plan.json'))
+  const planning = loadPlan(path(index.files.plan ?? 'plan.json'))
   const {grid,bands} = index
   const low = !!ctx.low
   const reach = low ? REACH.low : REACH.high

@@ -1,5 +1,5 @@
 import {
-  patch, stripe, cover, skin, contour, arches, mirrorShell, ink, chrome, rubber, windowTint
+  patch, stripe, doorDecal, cover, skin, contour, arches, mirrorShell, ink, chrome, rubber, windowTint
 } from '../../street/motors/sheet.js'
 import { profile } from '../../street/motors/passengers.js'
 import { decal } from './livery.js'
@@ -85,11 +85,11 @@ function flank(b,i,skin,round,glassLine,close) {
     else profile(b,inside,i,.66,.48,'turned',true)
   }
   // A thin fender spear starts behind each lamp, dipping towards the
-  // rear wheel house. The medallion follows the crown of each door.
+  // rear wheel house. The decal follows the crown of each door.
   mark(round,bright,0,.213,1,.243,.015,close?5:2,undefined,0,1)
   mark(skin,chrome,.211,.133,.572,.056,.016,2)
+  doorDecal(b,skin,.595,decal('didi'),close)
   if(!close)return
-  mark(skin,windowTint,.374,.523,.315,.396,.022,3,decal('check'),0,.315,2)
   mark(skin,bright,.028,.883,.381,.041,.018,3,undefined,.035,.396)
   mark(skin,pewter,.034,.857,.363,.023,.018,3,undefined,.025,.404)
   mark(skin,chrome,.621,.89,.362,.039,.018,3,undefined,-.017,.361)

@@ -1,10 +1,9 @@
 import { head } from './ink.js'
 import { speechPosition } from './speech-position.js'
+import { supportCorgi } from './support-corgi.js'
 import './community.css'
 
 const followQr = new URL('../../../art/community/douyin-qr.webp',import.meta.url).href
-const paymentQr = new URL('../../../art/community/v50-qr.webp',import.meta.url).href
-import {character} from '../../player/people/index.js'
 
 export function communityPanel(kind) {
   const pay = kind === 'support'
@@ -14,11 +13,7 @@ export function communityPanel(kind) {
   node.className = 'community-panel'
   node.setAttribute('aria-labelledby',id)
   const art = pay
-    ? `<div class="pay-figure">
-         <img class="pay-hero" src="${character.picture}" alt="游戏角色">
-         <img class="pay-qr" src="${paymentQr}" alt="V我50 二维码">
-         <span class="comic pay-line">V我 50</span>
-       </div>`
+    ? supportCorgi('V我50')
     : `<img class="follow-qr" src="${followQr}" width="720" height="720" alt="抖音关注二维码">`
   return {label,open(panel,back) {
     node.innerHTML = head(id,label)+art

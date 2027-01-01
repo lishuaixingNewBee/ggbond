@@ -7,7 +7,10 @@
 // and the mooring masts), the signs painted in the city (the stations, the
 // rail yard, the clock and the printing works), and its districts as the
 // code that builds them names them. Each stands where that code puts it.
+import { stations, stationNames, stationNamesZh } from '../../../world/rail/route.js'
+
 export const places = [
+  ...stations.map((x,i)=>[stationNames[i],x,-42,'sight',1,`${stationNamesZh[i]} ${stationNames[i]}`]),
   // The summit tower, where the race starts (course.js, uptown/summit.js),
   // and the bridge, the race's last leg (bridge/crossing.js, its middle).
   ['The Summit',94,294,'sight',1, '城市之巅'],
@@ -30,13 +33,12 @@ export const places = [
   ['Raised Park',422,1441,'park',2, '高架公园'],
   // The clock over the printing office (landmark.js, its painted signs).
   ['Clock Tower',-67,70,'sight',2, '钟楼'],
+  ['Summer Rooftop',-298,-17,'sight',1, '夏日天台'],
   ['Lark Building',12,-2,'sight',3, '云雀大厦'],
   // The elevated lines, the waterfront's and the inland one (rail.js, el/plan.js),
   // their stations and the rail yard, as their signs name them.
   ['The El',-250,-42,'line',3, '滨河高架线'],
   ['Inland El',0,1589,'line',3, '内城高架线'],
-  ['Bell Slip',-726,-42,'sight',3, '钟湾站'],
-  ['Kiln Gardens',750,-42,'sight',3, '窑园站'],
   ['West Slip',-562,-2,'sight',3, '西湾站']
 ]
 

@@ -1,7 +1,8 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
+import { corgiNap } from '../../uptown/marks/masonry.js'
 
-const width=512,height=384
+const width=512,height=512
 const ink='#1f1c31',plum='#39273b',wool='#ffddaa',ocher='#b36a43',foil='#f2b861'
 const sage='#5bb0a2',wine='#813649',cream='#fff2ca',teal='#28545e'
 const names=[
@@ -19,6 +20,7 @@ function part(x,y,w,h,margin=1.6) {
   return [[left,bottom],[right,bottom],[right,top],[left,top]]
 }
 export const picture=i=>part(i%4*128,Math.floor(i/4)*128,128,128)
+export const copperPoster=part(0,384,128,128)
 export const frieze=i=>part(i%4*128,256,128,28)
 export const title=i=>part(i%4*128,284+20*Math.floor(i/4),128,20,1)
 
@@ -363,6 +365,12 @@ export function bourseMaterial(ctx) {
     stamp(c,name,i)
     c.restore()
   })
+  c.save()
+  c.translate(0,384)
+  c.scale(128/440,128/480)
+  box(c,ink,0,0,440,480)
+  corgiNap(c)
+  c.restore()
   const map=new CanvasTexture(canvas)
   map.anisotropy=4
   return ctx.material({map,name:'Bronze and cut glass',finish})
@@ -374,7 +382,7 @@ export function bourseMaterial(ctx) {
 const finish=/* glsl */`
 #ifdef CARD
 if(k==8 && dist<65.) {
-  vec2 tile=vec2(4.,3.);
+  vec2 tile=vec2(4.,4.);
   vec2 loc=fract(vCard*tile);
   vec2 edge=min(loc,1.-loc);
   float contact=smoothstep(.0,.135,min(edge.x,edge.y));
@@ -401,7 +409,7 @@ if(k==8 && dist<65.) {
   inside*=.81+.22*contact+.19*(b.g-.47);
   float fog=.105+.13*shadow+.42*rim+.143*streak;
   lit=mix(lit,mix(inside,deflection,fog)+.71*glints,paint*level);
-} else if(k==14 && vCard.y<.26 && dist<39.) {
+} else if(k==14 && vCard.y>.25 && vCard.y<.445 && dist<39.) {
   float grade=smoothstep(.34,.63,mark.g);
   vec3 sharp=mix(mark.rgb*vec3(.72,.79,.96),vec3(1.025,.841,.587),grade);
   lit=mix(lit,lit+(sharp-mark.rgb)*.85,paint*(1.-smoothstep(10.,39.,dist)));

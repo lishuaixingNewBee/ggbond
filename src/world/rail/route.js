@@ -8,6 +8,10 @@ export const period = 42
 export const halt = 18
 export const braking = 10.4
 export const stations = [-726,750]
+// Both platforms use the same station name. The map also shows its Chinese name.
+export const stationNames = ['Pingzhou','Fanshen']
+export const stationNamesZh = ['坪洲','翻身']
+export const stationDestinations = services.map(({vx})=>stationNames[vx>0 ? stationNames.length-1 : 0])
 
 // Keep both ends beyond the range where a full train can come into focus.
 // The extra section on the right spans the last playable intersection.

@@ -1,12 +1,12 @@
 import {
   enamel, glass, lamp, chrome, ink, rubber, windowTint,
-  patch, stripe, plate, contour, skin, arches, cover, wheels, bumper, wingMirror
+  patch, stripe, doorDecal, plate, contour, skin, arches, cover, wheels, bumper, wingMirror
 } from './sheet.js'
 import { backGlass, dashboard, profile } from './passengers.js'
 
-// A compact illuminated fairing with a removable ad panel on each side.
+// The illuminated roof sign carries the branding on its two long faces.
 function fairing(b,y,close,parked,high) {
-  const print=parked ? windowTint : lamp(0xfff5e8,.93)
+  const print=parked ? windowTint : lamp(0xfff5e8,.62)
   const base=contour(.238,y,.4,.77,.034,.324,.693,.011)
   const ridge=contour(.065,y+.288,.32,.69,.014,.263,.638,.007)
   const steps=[1,1,1,1,1,1,1,1]
@@ -15,8 +15,7 @@ function fairing(b,y,close,parked,high) {
     const face=skin(base,ridge,i)
     patch(b,face,1,1,i%2 ? 0x3f3547 : ink)
     if (close) patch(b,skin(pad,base,i),1,1,rubber)
-    if (i===2||i===6) stripe(b,face,print,.014,.134,.972,.833,.009,1,'ad')
-    if (close && (i===0||i===4)) stripe(b,face,print,.142,.15,.716,.647,.012,1,'medallion')
+    if (i===2||i===6) stripe(b,face,print,.014,.134,.972,.833,.009,1,'didiRoof')
   }
   cover(b,ridge,steps,0xe3c295)
   if (close) {
@@ -126,12 +125,11 @@ function doors(b,side,shoulder,i,type,body,close) {
   const mark=(color,x,y,w,h,d=.011,n=1,map)=>stripe(b,side,color,flip ? 1-x-w : x,y,w,h,d,n,map)
   const seam=enamel(body.color,.48)
   if (cab) {
-    mark(ink,.25,.478,.5,.093)
+    mark(ink,.25,.333,.5,.093)
     if (close) {
-      for (let j=0;j<11;j++)mark(0xeeb342,.25+.04545*j,.459,.0227,.1,.019)
-      mark(windowTint,.306,.596,.091,.279,.018,1,'medallion')
-      mark(windowTint,.521,.591,.09,.236,.018,1,'fare')
+      for (let j=0;j<11;j++)mark(0xeeb342,.25+.04545*j,.317,.0227,.10,.019)
     }
+    doorDecal(b,side,.575,'didi',close)
   }
   if (!close) return
   if (type==='wagon'||van) {

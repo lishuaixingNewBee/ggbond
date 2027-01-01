@@ -36,64 +36,116 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
 }
 #scene{position:fixed;inset:0;display:block;width:100%;height:100%}
 #dawn{
+  --poster:url('../art/loading-desktop.webp');
+  --poster-aspect:calc(1672 / 941);
   position:fixed;inset:0;z-index:6;
-  display:grid;place-content:center;justify-items:center;padding:52vh 0 0;
+  isolation:isolate;overflow:hidden;
+  display:grid;align-content:end;justify-content:center;justify-items:center;
+  padding:0 max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
   background-color:#18152f;
-  background-image:
-    radial-gradient(ellipse at 50% 78%,#1b1224bd 0,transparent 56%),
-    linear-gradient(180deg,#18112825 12%,#19122d32 43%,#161026c2 100%),
-    url('../art/sunset-opening.webp');
-  background-position:center;
-  background-size:cover;
   font:500 16px/1.45 Barlow,sans-serif;
   transition:opacity .56s,visibility .56s;
+}
+#dawn::before,#dawn::after{
+  content:'';
+  position:absolute;inset:0;
+  pointer-events:none;
+}
+/* Extend the poster's colours into the spare space with a soft halo. */
+#dawn::before{
+  z-index:-2;
+  inset:-40px;
+  background:
+    radial-gradient(ellipse at 50% 46%,transparent 24%,#27173345 70%,#18152fc9 100%),
+    var(--poster) center/cover no-repeat;
+  filter:blur(32px) brightness(.68);
+}
+#dawn::after{
+  z-index:-1;
+  margin:auto;
+  width:min(100%,calc(100dvh * var(--poster-aspect)));
+  height:min(100%,calc(100dvw / var(--poster-aspect)));
+  --poster-corners:radial-gradient(ellipse farthest-corner,#000 84%,transparent 100%);
+  mask-image:var(--poster-mask,none);
+  mask-composite:intersect;
+  background:
+    linear-gradient(180deg,transparent 57%,#18152f52 80%,#18152fc2 100%),
+    var(--poster) center/contain no-repeat;
+}
+/* Fade along the seam and round off its corners into the soft extension. */
+@media (min-aspect-ratio: 1673/941), (orientation:portrait) and (min-aspect-ratio: 942/1672){
+  #dawn::after{--poster-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),var(--poster-corners)}
+}
+@media (orientation:landscape) and (max-aspect-ratio: 1671/941), (max-aspect-ratio: 940/1672){
+  #dawn::after{--poster-mask:linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent),var(--poster-corners)}
+}
+/* The landscape poster carries the title; on a portrait screen use the tall
+   composition and keep the controls clear of the character. */
+@media (orientation:portrait){
+  #dawn{
+    --poster:url('../art/loading-mobile.webp');
+    --poster-aspect:calc(941 / 1672);
+    padding-bottom:max(34px,env(safe-area-inset-bottom));
+  }
 }
 #dawn[hidden]{display:none}
 #dawn.ready{visibility:hidden;opacity:0;pointer-events:none}
 #dawn-progress{
-  position:relative;overflow:hidden;
-  width:clamp(196px,27vw,324px);height:16px;margin-top:9px;
-  border:1px solid #faaa9c66;border-radius:999px;
-  background:linear-gradient(180deg,#38213c,#232039);
-  box-shadow:0 2px 10px #0d0a1d inset,0 2px 15px #ff628e22;
-}
-#dawn-progress::before{
-  content:'';position:absolute;inset:0 -80px 0 0;
-  background:linear-gradient(110deg,transparent 10px,#fbcab129 48px,transparent 72px) 0 0/80px 100% repeat-x;
-  animation:liquid-swell 2.4s linear infinite;
-}
-#dawn-progress .liquid{
-  position:absolute;inset:0 auto 0 0;overflow:hidden;
-  width:calc(var(--fraction,0) * 100%);border-radius:999px;
-  background:linear-gradient(105deg,#ff6878,#ffad6a 60%,#ffe69d);
-  box-shadow:0 2px 9px #ffd89770 inset,0 0 8px #ff936699;
-  transition:width .34s cubic-bezier(.2,.7,.3,1);
-}
-#dawn-progress .liquid::before,#dawn-progress .liquid::after{
-  content:'';position:absolute;inset:0 -80px 0 0;
-}
-#dawn-progress .liquid::before{
-  background:radial-gradient(38px 6px at 40px 0,#fff2c8 52%,#fff1b855 88%,transparent 100%) 0 0/80px 100% repeat-x;
-  animation:liquid-swell 1.8s linear infinite;
-}
-#dawn-progress .liquid::after{
+  border-radius:16px;
+  border-color:#ffe5dc66;
   background:
-    radial-gradient(circle at 14px 10px,#fff2d8b0 0 1px,transparent 2px) 0 0/80px 100% repeat-x,
-    radial-gradient(circle at 56px 7px,#fff1c470 0 1px,transparent 2px) 0 0/80px 100% repeat-x;
-  animation:liquid-swell 3.2s linear infinite reverse;
+    radial-gradient(ellipse at 16% 0%,#ffe9e54d,transparent 58%),
+    linear-gradient(180deg,#fff4ef25,transparent 46%,#1d102947 100%),
+    #22172f33;
+  -webkit-backdrop-filter:blur(3px) saturate(1.35);
+  backdrop-filter:blur(3px) saturate(1.35);
+  box-shadow:inset 0 1px 0 #fff2eb9c,inset 1px 0 5px #ffddd140,
+    inset 0 -2px 4px #bda8ff33,0 6px 22px #120c2466;
 }
-@keyframes liquid-swell{to{transform:translateX(-80px)}}
-/* Over the opening view, in the type of the game's own headings. */
+#dawn-progress .stock-active{
+  filter:drop-shadow(0 1px 2px #120c24c9);
+  transition:clip-path .32s cubic-bezier(.2,.7,.3,1);
+}
+/* The sheen is a separate translated layer; the chart itself is static
+   between progress updates, even while the city is built. */
+#dawn-progress .stock-flow {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:calc(max(.07,var(--fraction,0)) * 100%);
+  overflow:hidden;
+  pointer-events:none;
+}
+#dawn-progress .stock-flow i {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(107deg,transparent 29%,#ff303329 39%,#ff3b5766 48%,
+    #ffc0a2a8 51%,#ff2d4740 54%,transparent 61%);
+  will-change:transform;
+  animation:stock-rush 1.4s linear infinite;
+}
+#dawn-progress .stock-flow i + i {animation-delay:-.7s}
+@keyframes stock-rush {
+  from {transform:translateX(-80%)}
+  to {transform:translateX(80%)}
+}
+#dawn:is(.ready,.error) .stock-flow i {animation-play-state:paused}
+/* The poster art already carries the painted title; keep the heading for
+   screen readers without drawing a second one over the artwork. */
 #dawn-title{
-  margin:0 0 .1em;
-  font:italic 800 clamp(38px,4.8vw,64px)/.9 'Barlow Condensed',sans-serif;
-  letter-spacing:-.025em;
-  text-transform:uppercase;
-  color:#ffedcf;
-  text-shadow:-2px 1.5px #a3395e,0 3px 18px #110e23;
+  position:absolute;
+  width:1px;height:1px;
+  margin:-1px;padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
 }
-#dawn-percent{margin-top:.55em;font:italic 800 20px/1 'Barlow Condensed',sans-serif;color:#ffcc8d;font-variant-numeric:tabular-nums}
-#dawn.error #dawn-percent{display:none}
+.stock-quote{
+  margin-top:.55em;font:700 16px/1.2 Barlow,sans-serif;color:#ffcc8d;
+  text-shadow:0 2px 8px #18152f;
+}
+#dawn-percent{font:italic 800 20px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#dawn.error .stock-quote,.stock-quote:has(#dawn-percent:empty){display:none}
 /* The stage of the loading, under the percentage and well clear of the
    credit below it. Its line keeps its height, written or empty, so nothing
    moves as the words change. */
@@ -132,6 +184,6 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){
 }
 .game-update button:focus-visible { outline: 2px solid #fff0d5; outline-offset: 2px; }
 @media(prefers-reduced-motion:reduce){
-  #dawn-progress::before,#dawn-progress .liquid::before,#dawn-progress .liquid::after{animation:none}
-  #dawn-progress .liquid{transition:none}
+  #dawn-progress .stock-active{transition:none}
+  #dawn-progress .stock-flow{display:none}
 }

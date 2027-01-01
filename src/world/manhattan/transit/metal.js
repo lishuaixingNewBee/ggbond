@@ -116,12 +116,12 @@ export function driver(b,surface,bus) {
   }
 }
 
-// The roof board and its black plinth share a mask with the checkers.
+// The roof board and its black plinth share a mask with the door branding.
 export function roofBoard(b,lod) {
   const low=1.619,top=1.835
-  const paper=lamp(0xfff3da,1.08),uv=decal('cab')
+  const paper=lamp(0xfff3da,.65),uv=decal('cab')
   for(const d of [-1,1]) {
-    const edge=(w,v,z)=>[w*d,v,.32+d*z]
+    const edge=(w,v,z)=>[d*z,v,.32-d*w]
     const face=(u,v,r=0)=>edge((u-.5)*(.668-.121*v),low+(top-low)*v,.119-.04*v+r)
     stripe(b,face,ink,0,0,1,1,0,1,hire)
     stripe(b,face,paper,.058,.116,.884,.759,.011,1,uv)
@@ -129,7 +129,7 @@ export function roofBoard(b,lod) {
     b.quad(edge(.334,low,.119),edge(.334,low,-.119),edge(.2735,top,-.079),
       edge(.2735,top,.079),ink,Array(4).fill(hire()))
   }
-  b.quad([-.274,top,.399],[.274,top,.399],[.274,top,.241],[-.274,top,.241],
+  b.quad([.079,top,.594],[.079,top,.046],[-.079,top,.046],[-.079,top,.594],
     bronze,Array(4).fill(hire()))
 }
 
@@ -160,7 +160,7 @@ export function distant(b,coach,lod) {
   if(!coach)lid(b,waist,body)
   band(b,window,ridge,glassBlue,far?null:coach?shell:body)
   lid(b,ridge,coach?shell:twoTone)
-  if(!far&&!coach)roofBoard(b,lod)
+  if(!coach)roofBoard(b,lod)
   for(const d1 of [-1,1]) {
     const z=(d+.047)*d1
     for(const s of [-1,1]) {

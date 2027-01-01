@@ -73,8 +73,8 @@ export function laundry(c) {
   c.translate(39,496)
   c.rotate(-.068)
   for(const [off,color] of [[10,inkBlue],[0,linen]]) {
-    caps(c,'FLY',off,off,375,136,color,4,.22)
-    caps(c,'DRY',-19+off,147+off,395,136,color,4,.22)
+    caps(c,'I LOVE',off,off,375,136,color,4,.22)
+    caps(c,'SZ',35+off,147+off,310,136,color,4,.22)
   }
   c.restore()
   rect(c,vermilion,18,803,463,79)

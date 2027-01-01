@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { portal } from './portal.js'
 
 const ramp = (a,b,x)=>T.MathUtils.smoothstep(x,a,b)
 const deep = [.04,.5,.72], hot = [.2,1,1.15], core = [.85,1.35,1.35]
@@ -106,27 +107,24 @@ export function shell(ctx,{ghost=false,order=7}={}) {
 }
 
 export function spheres(ctx) {
-  const now=shell(ctx), through=shell(ctx,{ghost:true,order:8}), next=shell(ctx), burst=shell(ctx,{order:9})
+  const now=portal(ctx), through=portal(ctx,{ghost:true,order:8}), next=portal(ctx), burst=portal(ctx,{order:9})
   const all=[now,through,next,burst]
   const popTime=.55
-
-  // The checkpoint to reach is bright and shows through buildings; once one
-  // is passed, the one after it shows smaller and faint. A passed one bursts.
   function draw(camera,run) {
     const {state,mark,t,left,course}=run
-    if (state==='idle') return hide()
-    const fade=state==='left' ? 1-ramp(0,2.4,t-left) : 1
+    if(state==='idle')return hide()
+    const fade=state==='left'?1-ramp(0,2.4,t-left):1
     const current=course[mark], final=course.length-1
     now.show(current,1,fade,0,mark===final)
     through.show(current,1,fade,0,mark===final)
-    next.show(mark>0 ? course[mark+1] : null,.6,fade*.38,0,mark+1===final)
-    const k=(t-run.passed)/popTime, gone=mark>0 ? course[mark-1] : null
-    burst.show(gone&&k<1 ? gone : null,1+.9*ramp(0,1,k),1,Math.max(.001,Math.min(1,k)),mark-1===final)
-    if (run.motor) for (const s of all) s.uniforms.body.value.copy(run.motor.position).y+=1
+    next.show(mark>0?course[mark+1]:null,.6,fade*.38,0,mark+1===final)
+    const k=(t-run.passed)/popTime, gone=mark>0?course[mark-1]:null
+    burst.show(gone&&k<1?gone:null,1+.9*ramp(0,1,k),1,Math.max(.001,Math.min(1,k)),mark-1===final)
+    if(run.motor)for(const s of all)s.uniforms.body.value.copy(run.motor.position).y+=1
   }
-  function hide(){ for (const s of all) s.mesh.visible=false }
+  function hide(){for(const s of all)s.mesh.visible=false}
   function dispose(){
-    for (const {mesh} of all) { ctx.scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose() }
+    for(const {mesh} of all){ctx.scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
   }
   return {draw,hide,dispose}
 }

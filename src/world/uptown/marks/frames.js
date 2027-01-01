@@ -115,6 +115,17 @@ export function billboard(kit,f,uv,i) {
     print(b,uv,w-.064,h-.094,.058,{kind:'paper',glow:-.73})
     b.pop()
   },'posters')
+  if(i===0) kit.draw(140,b=>{
+    // Read from behind the sign, above the metal seam and between the braces.
+    b.push(f.x,y+plane+1.14,f.z,f.yaw)
+    b.push(.21,0,z-.314,Math.PI)
+    const roll=.095, w=1.74, h=.87
+    const corner=(x,y)=>[x-y*roll,y+x*roll,0]
+    b.quad(corner(-w,-h),corner(w,-h),corner(w,h),corner(-w,h),
+      {kind:'paint',color:0xffffff},[[0,0],[1,0],[1,1],[0,1]])
+    b.pop()
+    b.pop()
+  },'billboard stamp')
   obstacle(kit.ctx,f,0,y+deck*.5,z+.445,w+.22,deck,1.34,true)
   obstacle(kit.ctx,f,0,y+(head+deck+.14)*.5,z-.19,w+.17,head-deck+.14,.55,true)
   obstacle(kit.ctx,f,ladder,y+(head+.38)*.5,z-.67,.574,head+.38,.112)

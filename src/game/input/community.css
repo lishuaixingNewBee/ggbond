@@ -51,45 +51,34 @@
   background:white;
   box-shadow:4px 4px 0 #e96060;
 }
-.pay-figure {
+.ink-controls .corgi-support {
+  margin:8px auto 0;
+  text-align:center;
+}
+.ink-controls .corgi-speech {
   position:relative;
-  isolation:isolate;
-  width:min(100%,390px,65dvh);
-  aspect-ratio:1;
-  margin:12px auto 1px;
-  overflow:hidden;
-  border:2px solid #211935;
-  border-radius:8px;
-  background:radial-gradient(circle,#5233465e 1px,transparent 1.6px) 0 0/6px 6px,
-    radial-gradient(ellipse at 50% 61%,#ffe5aa 24%,#ffa975 51%,#f1736a 100%);
+  display:inline-block;
+  margin:0 auto 6px;
+  padding:8px 12px;
 }
-.pay-hero,.pay-qr {
-  position:absolute;
+.ink-controls .corgi-figure {
+  position:relative;
+  width:min(310px,75vw,60dvh);
+  margin:0 auto 5px;
+}
+.ink-controls .corgi-figure svg {
   display:block;
-  left:50%;
+  width:100%;
   height:auto;
-  transform:translateX(-50%);
+  filter:drop-shadow(1px 3px 0 #6b465b36);
 }
-.pay-hero {width:75%;top:39%}
-.pay-qr {
-  width:40%;
-  top:3%;
-  z-index:1;
-  border:2px solid #211935;
-  border-radius:3px;
-  box-shadow:2px 3px 0 #211935;
-  image-rendering:pixelated;
-}
-.pay-line {
-  --tail:-36%;
-  right:4%;
+.ink-controls .corgi-figure img {
+  position:absolute;
+  width:35%;
+  aspect-ratio:1;
   top:53%;
-  padding:4px 9px;
-  font-size:clamp(12px,3.5vw,18px);
-  white-space:nowrap;
-  transform:rotate(6deg);
-}
-@media (max-width:520px) and (orientation:portrait) {
-  .pay-qr {width:44%;top:2%}
-  .pay-hero {top:42%}
+  left:32.5%;
+  border:2px solid var(--ink);
+  border-radius:4px;
+  background:white;
 }

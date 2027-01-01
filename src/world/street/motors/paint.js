@@ -1,6 +1,7 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
 import { gutters } from '../gutters.js'
+import { didi } from '../branding.js'
 
 const width = 768, height = 384, sheetHeight = 608
 
@@ -12,12 +13,12 @@ const tiles = {
   windshield:[625,4,139,116],
   pane0:[4,128,110,119], pane1:[122,128,110,119], pane2:[240,128,110,119],
   ad:[358,128,188,56,4], express:[554,128,210,56,14],
-  company:[554,191,134,56], medallion:[696,191,68,56],
+  company:[554,191,134,56],
   scuff:[4,255,207,41], plate:[220,255,171,38,10], inspection:[400,255,54,45],
   driver:[4,304,99,76,22], rider:[4,304,99,76,23],
   glyph:[220,302,13,17,16],
   louver:[400,308,54,72], number:[462,255,28,34,6],
-  destination:[462,298,132,22,8], fare:[602,298,111,80], lens:[721,298,43,45],
+  destination:[462,298,132,22,8], didi:[602,298,111,27], didiRoof:[602,338,111,34], lens:[721,298,43,45],
   turbine:[4,388,160,160], spoke:[172,388,160,160], hub:[340,388,160,160],
   flank:[508,388,256,72], mirror:[508,468,104,80], tail:[692,468,72,42],
   wrap:[692,518,72,30], marker:[620,523,64,25], pull:[620,468,64,27],
@@ -627,11 +628,6 @@ function graphics(c,tile,w,h,r) {
     lettering(c,'LINES',48,29,71,17,'#ffcf82')
     return
   }
-  if (tile==='medallion') {
-    gradient(c,w,h,['#312b39','#191828'])
-    lettering(c,'TAXI',6,16,56,22,'#ffe0a1')
-    return
-  }
   if (tile==='scuff') {
     gradient(c,w,h,['#fffdf7','#fcf5f2','#f0e6ea','#ede0da','#d3bfbf','#937982'])
     for (let j=0;j<170;j++) {
@@ -692,12 +688,7 @@ function graphics(c,tile,w,h,r) {
     }
     return
   }
-  if (tile==='fare') {
-    gradient(c,w,h,['#28243a','#1a1b28'])
-    lettering(c,'METER',8,9,93,14,'#efd198')
-    lettering(c,'$3.00',7,28,98,25,'#fff0cd')
-    lettering(c,'ON ENTRY',12,60,87,9,'#ebae71')
-  }
+  if (tile==='didi'||tile==='didiRoof') didi(c,w,h,tile!=='didi')
 }
 
 export function motorPaint(borough=false) {

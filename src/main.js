@@ -35,6 +35,8 @@ import {earlyMode} from './island/perf/early.js'
 import {courseButton,mapPanel} from './game/live.js'
 import {controlsPanel} from './game/input/guide.js'
 import {communityPanel,openingLine} from './game/input/community.js'
+import {rooftopListen} from './game/input/rooftop-listen.js'
+import {watchRooftopLyrics} from './game/rooftop-songs.js'
 import {radio as createRadio} from './radio/index.js'
 import {citySigns} from './world/city-signs.js'
 import {loadStoreMarks} from './world/store-marks.js'
@@ -270,6 +272,7 @@ function realtime(ctx,game,wardrobe){
     }
   }
   const ui=controls(canvas,actions)
+  const noticeSong=island?null:watchRooftopLyrics()
   sound.soundtrack(true)
   const radio=createRadio({sound,paused:()=>state.paused,
     hold(on){if(on!==state.paused)actions.togglePause()},
@@ -399,6 +402,7 @@ function realtime(ctx,game,wardrobe){
     bell(index,last){
       sound.effect((bell,out)=>chime(bell,out,index,last))
       ui.rumble?.(last?.55:.2,last?.85:.5,last?140:65)
+      checkpoint(index+1)
     },
     // The city's race gives way: a run under way ends as a restart would,
     // and `all` turns its course off until the next restart.
@@ -422,6 +426,10 @@ function realtime(ctx,game,wardrobe){
   }
 
   // What the race has said since the last frame.
+  function checkpoint(count){
+    const fresh=wardrobe.checkpoint(count)
+    if(fresh.length)ui.say('解锁新服装：'+fresh.map(set=>set.name).join('、'),3600)
+  }
   function heard(){
     for(let news;(news=race.poll());){
       attempts?.heard(news)
@@ -429,6 +437,7 @@ function realtime(ctx,game,wardrobe){
       else if(news.type==='pass'){
         sound.effect((bell,out)=>chime(bell,out,news.index,news.last))
         ui.rumble?.(news.last?.55:.2,news.last?.85:.5,news.last?140:65)
+        checkpoint(news.index+1)
       }
       else if(news.type==='finish'){
         card=game.t+.2
@@ -444,6 +453,7 @@ function realtime(ctx,game,wardrobe){
   }
   function sync(){
     radio.sync()
+    ui.menu.setMinimap(game.routes.minimap)
     ui.sync({...state,sound:sound.on,music:sound.music,assist:assist.on,haptics:pulse.on,
       boundary:game.motor.action.boundary,quality:quality.mode})
     sound.update(game.listen())
@@ -545,6 +555,13 @@ function realtime(ctx,game,wardrobe){
     }
     heard()
     courses?.heard()
+    if(n&&!card&&!state.paused&&!ui.hide&&!linkedMap()){
+      const song=noticeSong?.(game.motor.position,game.motor.action.mode)
+      if(song){
+        ui.menu.offer(rooftopListen(song),'rooftop-listen')
+        page('rooftop-listen')
+      }
+    }
     // The card comes up as the finish is crossed, once its flash has cleared.
     if(card&&!state.paused&&game.t>=card){
       card=0

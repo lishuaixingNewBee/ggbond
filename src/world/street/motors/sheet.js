@@ -50,6 +50,26 @@ export function stripe(b,at,paint,x,y,w,h,d=.009,n=1,map,shift=0,top=w,m=1) {
   } else patch(b,get,n,m,paint,map)
 }
 
+// Project the decal in metres along the car's side. Equal texture steps
+// cover equal distances even where the metal curves or the beltline slopes.
+export function doorDecal(b,side,centreY,map,close) {
+  const direction = Math.sign(side(1,.5)[2]-side(0,.5)[2])
+  const at = (u,v) => {
+    const y=centreY+(v-.5)*.25, z=(u-.5)*1.18*direction
+    let lo=0, hi=1, row=.5, column=.5
+    for(let i=0;i<12;i++) {
+      row=(lo+hi)/2
+      const a=side(0,row)[2], end=side(1,row)[2]
+      column=(z-a)/(end-a)
+      if(side(column,row)[1]<y)lo=row
+      else hi=row
+    }
+    const [x]=side(column,row,.026)
+    return [x,y,z]
+  }
+  patch(b,at,close?8:4,3,enamel(0xfffdf9),map)
+}
+
 // Each glyph comes from the vehicle's permanent number. The plate and
 // letters share the roll of the bumper at the front and rear.
 export function plate(b,at,x,y,w,h,d) {

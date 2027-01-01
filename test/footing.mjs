@@ -291,7 +291,10 @@ export async function checkFooting(page){
     const knitLayers=dress.visible&&!dress.material.map&&extras.every(mesh=>!mesh.visible)&&
       boots.geometry.index.count<classicBoots&&boots.geometry.index.count>0
     actor.wear('ayaka-classic')
-    const classicLayers=!dress.visible&&extras.every(mesh=>mesh.visible)&&boots.geometry.index.count===classicBoots
+    // The classic set's yellow bodice is now a black lace camisole, which
+    // drops the original neck bow (Object_9).
+    const classicLayers=!dress.visible&&extras.every(mesh=>mesh.visible===(mesh.name!=='Object_9'))&&
+      boots.geometry.index.count===classicBoots
     actor.wear('ayaka-night')
     const nightLayers=!dress.visible&&extras.every(mesh=>mesh.visible===(mesh.name!=='Object_9'))&&
       boots.geometry.index.count===classicBoots

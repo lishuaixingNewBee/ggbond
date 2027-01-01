@@ -1,5 +1,6 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
+import { stationNames, stationDestinations } from '../route.js'
 
 const dark='#171827',ivory='#fff3d6',gold='#ffb834',jade='#18b7a2'
 
@@ -56,7 +57,7 @@ export function stationPaint() {
   }
   // Two tile workers left different borders on this line. A ship's bell
   // hangs in the ironwork, and a lily grows out of the green mosaic.
-  const name=['Bell Slip','Kiln Gardens'].map((legend,i)=>tile(0,i*96,512,96,(w,h)=>{
+  const name=stationNames.map((legend,i)=>tile(0,i*96,512,96,(w,h)=>{
     const band=i?'#d35841':'#275861',pale=i?'#faf4d0':'#f1d59f'
     rect(0,0,w,h,band)
     rect(9,8,w-18,h-16,pale)
@@ -82,7 +83,7 @@ export function stationPaint() {
     for(let j=0;j<64;j++)rect(j*8,1,.84,h,'#361e3426')
     grain(w,h,530)
   }))
-  const direction=['East 15 St','River Av'].map((line,i)=>tile(512,i*96,352,96,(w,h)=>{
+  const direction=stationDestinations.map((line,i)=>tile(512,i*96,352,96,(w,h)=>{
     rect(0,0,w,h,dark)
     rect(7,6,w-14,4,ivory)
     roundel(49,53,33,i)

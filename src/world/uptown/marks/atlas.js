@@ -2,7 +2,7 @@ import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
 import { wash, rect } from './ink.js'
 import { ferry, goldfin, skates, garden } from './paper.js'
-import { tug, scale, piano, spool, tile, silks } from './masonry.js'
+import { tug, scale, piano, corgiNap, tile, silks } from './masonry.js'
 import { lark, echo } from './posters.js'
 import { enamel, faces } from './neon.js'
 
@@ -112,10 +112,10 @@ export function press(low) {
     }))
   const blade=faces.map((_,i)=>
     place(1024+i*64,512,64,512,2,.75,100,760,c=>enamel(c,i)))
-  const wall=[tug,scale,piano,spool,tile,silks].map((paint,i)=>
+  const wall=[tug,scale,piano,corgiNap,tile,silks].map((paint,i)=>
     place((i%3)*340,384+Math.floor(i/3)*320,340,320,3,0,440,480,c=>{
       paint(c)
-      scour(c,random,[.42,.8,.69,.47,.55,.45][i])
+      scour(c,random,[.42,.8,.69,.25,.55,.45][i])
     }))
   distress(c,s,random)
   const map=new CanvasTexture(canvas)

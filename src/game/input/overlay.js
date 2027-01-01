@@ -36,8 +36,8 @@ function markup(options) {
       <output></output>
     </div>
     <div class="corner" role="group" aria-label="游戏">
-      <button class="pause" type="button" data-nopad data-do="togglePause" aria-label="暂停" title="暂停（Esc）"
-              aria-keyshortcuts="P Escape" aria-haspopup="dialog">${ring}${icon('pause')}</button>
+      <button class="pause" type="button" data-nopad data-do="togglePause" aria-label="设置" title="设置（Esc）"
+              aria-keyshortcuts="P Escape" aria-haspopup="dialog">${ring}${icon('settings')}</button>
     </div>
     <dialog class="card" aria-labelledby="pause-title">
       <article>${menuCard(options)}
@@ -45,6 +45,7 @@ function markup(options) {
       <article class="race" tabindex="-1" hidden></article>
       <article class="panel" tabindex="-1" hidden></article>
       <article class="atlas" tabindex="-1" aria-labelledby="atlas-title" hidden></article>
+      <button class="settings-minimap" type="button" data-do="map" aria-label="打开大地图" aria-keyshortcuts="N" hidden></button>
     </dialog>`
 }
 
@@ -104,6 +105,25 @@ export function overlay(on, state, invoke, canPulse=false) {
   const showFull = paint
   const actions = get('.actions'), resume = get('[data-do="resume"]')
   const pauseCard = get('article'), raceCard = get('article.race'), atlasCard = get('article.atlas')
+  const mapButton = get('.settings-minimap')
+  let minimap, mapHome
+  // A modal makes the page outside it inert. Move the live canvas into its
+  // button while the desktop settings card is open, then put it back.
+  function placeMinimap() {
+    const show=initial!=='touch'&&menu.open&&!pauseCard.hidden&&!state.hide&&minimap&&!minimap.hidden
+    mapButton.hidden=!show
+    if(show) {
+      if(minimap.parentNode!==mapButton) mapButton.append(minimap)
+    } else if(minimap?.parentNode===mapButton) mapHome.append(minimap)
+  }
+  function setMinimap(canvas) {
+    if(canvas!==minimap) {
+      if(minimap?.parentNode===mapButton)mapHome.append(minimap)
+      minimap=canvas
+      mapHome=canvas?.parentNode
+    }
+    placeMinimap()
+  }
   // The pages of the menu, each behind a tile of the main page: Account
   // ('entry'), Map ('map') and Controls ('controls').
   // offer({label, open(panel, back, from, close), swatch?(), navigate?(step)},
@@ -185,6 +205,7 @@ export function overlay(on, state, invoke, canPulse=false) {
     panel.hidden = name !== 'panel'
     atlasCard.hidden = name !== 'atlas'
     pauseCard.hidden = name !== 'menu'
+    placeMinimap()
     if (name === 'menu' && menu.open) to.focus()
   }
   on(document,'fullscreenchange',showFull)
@@ -246,6 +267,7 @@ export function overlay(on, state, invoke, canPulse=false) {
         place()
       }
     }
+    placeMinimap()
     if (state.paused) signup?.paint()
     const {sound} = state, score = lastMusic
     lastMusic = state.music
@@ -349,6 +371,7 @@ export function overlay(on, state, invoke, canPulse=false) {
   function dispose() {
     clearTimeout(fade)
     if (menu.open) menu.close()
+    placeMinimap()
     root.remove()
   }
   update()
@@ -360,7 +383,7 @@ export function overlay(on, state, invoke, canPulse=false) {
     if (entry) entry.name = entry.label = name
     paint()
   }
-  return {pad, update, say, rename, fullscreen, activity, stick, aim, press, navigate, unplug, dispose, view, offer, openPanel, back, home, keep, dock,
+  return {pad, update, say, rename, fullscreen, activity, stick, aim, press, navigate, unplug, dispose, view, offer, openPanel, back, home, keep, dock, setMinimap,
     // Whether the pause card itself is up: not the results, a board or a panel.
     get card(){return menu.open && !pauseCard.hidden},
     raceCard, atlasCard, set raceKeys(fn){raceKeys=fn}, set rumbles(fn){rumbles=fn; arrange()},

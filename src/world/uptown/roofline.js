@@ -8,6 +8,7 @@ import {recital,cinema} from './roofline/gatherings.js'
 import {pigeonLoft,potting,uplink} from './roofline/shelters.js'
 import {wharf} from './roofline/wharf.js'
 import {dockWorks} from './roofline/iceworks.js'
+import {summerRooftop,summerDoorChalk} from './roofline/summer.js'
 
 // Uses tied to individual parcels, in plan coordinates.
 const addresses=new Map([
@@ -130,7 +131,7 @@ function connections(layers,placed,r) {
   })
 }
 
-function furnish(kit,r) {
+function furnish(kit,r,summer) {
   const u=rng(r.seed^0x75eb90), p=palette(r,u)
   const layers=ranges.map(()=>[])
   const placed=[]
@@ -169,6 +170,7 @@ function furnish(kit,r) {
         kit.ctx.contact?.(x+dx*nz+dz*nx,r.top+y,z+dz*nz-dx*nx,a,c,density,yaw+angle)
       }
       placed.push({fn,x,z,nx,nz,w:a,d:c})
+      if(summer && fn===stair) summerDoorChalk(kit,r.top,{x,z,yaw,depth:spin?a:c})
       fn({sky:add(0),mid:add(1),near:add(2),fine:add(3),solid,light,contact,r,p,
         w:spin?c:a,d:spin?a:c,u:rng(r.seed*139+ordinal*2801)})
       return true
@@ -196,7 +198,9 @@ function furnish(kit,r) {
 
 export function roofline(kit) {
   for(const r of kit.lots){
-    if(r.free && !r.low && r.top<=180) furnish(kit,r)
+    const summer=r.x===-298&&r.z===-16
+    if(summer) summerRooftop(kit,r.top)
+    if(r.free && !r.low && r.top<=180) furnish(kit,r,summer)
     if(r.free)continue
     const deck=wharf(r)
     if(deck)for(const i of [1,2,3])kit.draw(ranges[i],b=>{

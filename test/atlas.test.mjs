@@ -282,7 +282,10 @@ test('Sunset City names are the game\'s own and stand where the city puts them',
   // The signs painted in the city.
   const signs = ['src/world/rail/station/paint.js','src/world/rail/yard/paint.js']
     .map(f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')).join('\n')
-  for (const name of ['Bell Slip','Kiln Gardens']) assert(signs.includes(name),name)
+  assert.match(signs,/const name=stationNames\.map/)
+  assert.deepEqual(at('Pingzhou'),[-726,-42])
+  assert.deepEqual(at('Fanshen'),[750,-42])
+  assert.deepEqual(sunset.places.slice(0,2).map(row=>row.slice(4)),[[1,'坪洲 Pingzhou'],[1,'翻身 Fanshen']])
   assert(signs.includes('WEST SLIP'))
 })
 

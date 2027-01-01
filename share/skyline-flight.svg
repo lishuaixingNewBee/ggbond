@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>中国人能飞</title>
+  <defs>
+    <linearGradient id="sky" x2=".15" y2="1">
+      <stop stop-color="#3c355b"/><stop offset=".53" stop-color="#ae596d"/><stop offset="1" stop-color="#ffad69"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".15" y2="1">
+      <stop stop-color="#fff8d8"/><stop offset="1" stop-color="#ffd397"/>
+    </linearGradient>
+    <!-- An angular 飞 with its hook sweeping back up over the rooftops. -->
+    <path id="flight" d="M28 83 166 48 150 125Q147 144 162 144 182 142 209 103L222 112Q193 172 156 177 118 183 118 147L127 90 43 109ZM161 96 202 62 213 79 169 106ZM165 109 202 121 189 136 158 120Z"/>
+    <path id="type" d="M13 207H40V225H13ZM26 198V233 M52 200H83V232H52ZM59 208H75M60 224H76M68 208V224M60 216H75M73 219l2 2 M110 199Q109 219 94 232M109 213Q116 225 126 231 M144 200l-7 8 19-1-4-6M139 232v-18h15v17h-4M140 221h12M163 199v11q7 1 14-3M164 206l11-5M163 215v15q9 2 14-2M164 222l11-5 M188 204l25-4-3 20q-1 13 10 8l11-9M216 211l10-9M216 216l10 6"/>
+  </defs>
+  <rect width="256" height="256" rx="28" fill="#19172b"/>
+  <rect x="7" y="7" width="242" height="242" rx="23" fill="url(#sky)"/>
+  <circle cx="172" cy="93" r="58" fill="#ffd28d"/>
+  <path d="M7 159h14v-28h13v-17h9v44h13v-21h19v29h8v-45h7v-15h7v15h9v41h18v-31h13v25h17v-17h17v20h11v-39h9v-12h5v-14h3v14h6v12h10v28h15v-18h15v64H7Z" fill="#56324c"/>
+  <path d="M7 187 42 175v-27l14-5v27l28-8v-15l18-5v19l26-6v15l91-23v-13l18-4v15l12-2v81q0 24-24 24H31Q7 248 7 224Z" fill="#201a30"/>
+  <path d="m23 118 78-18-8 6-64 17zm6 11 49-12-8 5-36 10z" fill="#fff0c4"/>
+  <use href="#flight" transform="translate(0 6)" fill="#9d445b" stroke="#1b192e" stroke-width="9" stroke-linejoin="round"/>
+  <use href="#flight" fill="url(#ivory)" stroke="#1b192e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m18 190 218-13-9 4-208 12z" fill="#e68a62"/>
+  <use href="#type" transform="translate(3 0)" fill="none" stroke="#ffebc7" stroke-width="4.3" stroke-linecap="square" stroke-linejoin="bevel"/>
+</svg>

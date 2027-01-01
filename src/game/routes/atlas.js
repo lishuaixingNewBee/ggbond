@@ -54,7 +54,7 @@ const looks = {
 // raced now, when it is not the city's own.
 export function atlas({ host, view, race, routes=()=>race, camera, motor, low=false, device=()=>'keyboard', trip=null }) {
   const sites = directory(mapName)
-  let made = null, sheet, canvas, c, how, from = null, bar, roam = false, pin = null, tap = null
+  let made = null, sheet, canvas, c, how, coordinates, from = null, bar, roam = false, pin = null, tap = null
   let plan = null, preparing = null, v = null, limits = [1e-3,CLOSEST], box = null
   let frame = 0, size = [0,0,1], drawn = 0, list = [], ways = []
   let labelHits = [], selectedSite = null
@@ -81,7 +81,10 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
           <button type="button" data-go="no" aria-label="取消">${marks.close}</button>
         </div>
       </div>
-      <p class="how"></p>`
+      <footer class="atlas-footer">
+        <p class="how"></p>
+        <span class="atlas-coordinates" role="status" hidden></span>
+      </footer>`
     host.querySelector('h2').textContent = cityName()
     const select = host.querySelector('select')
     for (const brand of [null,'shop','luckin','mixue','jiangxi']) {
@@ -104,6 +107,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     sheet = host.querySelector('.sheet')
     canvas = sheet.querySelector('canvas')
     how = host.querySelector('.how')
+    coordinates = host.querySelector('.atlas-coordinates')
     bar = sheet.querySelector('.go')
     c = canvas.getContext('2d')
     listen()
@@ -317,6 +321,9 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
 
   function pickAt(x,y) {
     if (!v) return
+    const [groundX,groundZ] = unproject(v,x,y)
+    coordinates.textContent = `X: ${Math.round(groundX)} · Z: ${Math.round(groundZ)} m`
+    coordinates.hidden = false
     const hit = labelHits.find(({box:[left,top,right,bottom]}) =>
       x>=left && x<=right && y>=top && y<=bottom)
     if (hit) {
@@ -332,7 +339,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
       if (d < distance) { distance = d; nearest = site }
     }
     if (nearest) pick(...frontage(nearest),nearest)
-    else pick(...unproject(v,x,y))
+    else pick(groundX,groundZ)
   }
 
   // A spot picked: a pin on the nearest place on land, and Go here to go,
@@ -745,6 +752,7 @@ export function atlas({ host, view, race, routes=()=>race, camera, motor, low=fa
     // A pick goes somewhere whenever the player may be moved; during a
     // run, going ends it, and the button says so.
     roam = !!trip?.free()
+    coordinates.hidden = true
     pin = null
     selectedSite = null
     bar.hidden = true

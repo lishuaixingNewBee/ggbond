@@ -1,7 +1,7 @@
 import { brass,gold,copper,patina,charcoal,bronze,oyster,jade,slate,pearl,
   lit,glint,pane,clockface,signs,panel,mark } from './materials.js'
 import { cast,medallion } from './seals.js'
-import { picture,title,frieze } from './print.js'
+import { picture,title,frieze,copperPoster } from './print.js'
 
 const pi=Math.PI
 const seal={color:0xeac28c,kind:'zinc',glow:-.61}
@@ -49,6 +49,8 @@ export function shops(q) {
         print=crop(print,.99,.01)
         light=dusk
       }
+      // Copper Works displays all carry the same wall art, readable on both sides.
+      if(id===9){ print=copperPoster; light=paper }
       windows.push({mode,x,print,light,width:pitch,side,i})
     }
   }

@@ -482,5 +482,5 @@ export function hud(blocks,water,north) {
     text(caption,note(run))
     guide(camera,state==='run' ? course[mark] : null,run.motor)
   }
-  return {draw,hide(){root.hidden=true},dispose(){root.remove()}}
+  return {draw,minimap:map.canvas,hide(){root.hidden=true},dispose(){root.remove()}}
 }

@@ -23,9 +23,9 @@ export const outfits = [
   {id:'gold', name:'金辉', jacket:0xc7861a, lining:0x3a1838, trousers:0x1f2038, shoes:0xe9a52a, unlock:'gold'},
 ]
 export const ayakaOutfits = [
-  {id:'ayaka-classic', name:'白色披风', jacket:0xe7e8f0, lining:0xcda778, trousers:0x252433, shoes:0x262333},
-  {id:'ayaka-knit', name:'紫色针织裙', jacket:0xe7e8f0, lining:0x9869c8, trousers:0x613d87, shoes:0x31243e, knit:true},
-  {id:'ayaka-night', name:'夜蓝披风裙', jacket:0x263653, lining:0xb66374, trousers:0x8e4358, shoes:0x293146}
+  {id:'ayaka-classic', name:'晴雪', jacket:0xe7e8f0, lining:0xcda778, trousers:0x252433, shoes:0x262333},
+  {id:'ayaka-knit', name:'紫藤', jacket:0xe7e8f0, lining:0x9869c8, trousers:0x613d87, shoes:0x31243e, knit:true},
+  {id:'ayaka-night', name:'夜澜', jacket:0x263653, lining:0xb66374, trousers:0x8e4358, shoes:0x293146, unlock:'checkpoints'}
 ]
 export const dusk = outfits[0]
 export const outfit = id => outfits.find(o=>o.id === id) ?? ayakaOutfits.find(o=>o.id === id)

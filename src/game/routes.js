@@ -310,6 +310,7 @@ export function createRoutes(ctx, own = chosen) {
   return {reset,roam,rearm,retitle,step,draw,painted,poll,dispose,chart,
     // The start and the checkpoints, for the big map to draw.
     way:{start,course},
+    get minimap(){return panel?.minimap ?? null},
     get roaming(){return run.roaming},
     get titled(){return run.hint},
     get state(){return run.state},

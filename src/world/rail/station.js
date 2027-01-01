@@ -1,7 +1,7 @@
 import { Box3, Vector3, Mesh, DoubleSide } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Batch } from '../batch.js'
-import { stations } from './route.js'
+import { stations, stationNames } from './route.js'
 import { both, ink, iron, light, north, panel, paper, stone, top } from './yard/surfaces.js'
 import { shoes } from './station/shoes.js'
 import { passengers } from './station/passengers.js'
@@ -105,7 +105,7 @@ export function platforms(ctx) {
       for(const batch of [base,trim,paint]) batch.pop()
       ctx.light?.(S,deckY+4.056,track+d*5.67,9.5,id?0xffcc92:0xffb667,.82)
     }
-    const name=id?'Kiln Gardens • ':'Bell Slip • '
+    const name=stationNames[id]+' • '
     const steel=mergeGeometries([base.geometry(),trim.geometry()])
     const structure=new Mesh(steel,ctx.material({side:DoubleSide}))
     structure.name=name+'platforms'

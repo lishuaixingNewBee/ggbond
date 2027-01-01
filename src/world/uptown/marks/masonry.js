@@ -85,39 +85,58 @@ export function piano(c) {
   caps(c,'MOVERS',21,372,394,57,milk,22,34)
 }
 
-export function spool(c) {
-  const twine='#e9a760', teal='#31505a'
-  rect(c,teal,12,78,417,376)
-  rect(c,milk,20,84,400,6)
-  rect(c,milk,20,442,400,6)
-  dot(c,teal,220,120,112)
-  dot(c,milk,220,117,102)
-  c.save()
-  c.translate(229,133)
-  c.rotate(-.68)
-  for(const x of [-74,74]) {
-    dot(c,lampblack,x,0,28,84)
-    dot(c,rust,x-11,0,28,84)
-    dot(c,lampblack,x-16,0,8,24)
+const napLetters={
+  大:'M6 23L54 20M33 6Q31 39 7 55M33 29Q43 47 56 54',
+  睡:'M4 12L22 10L21 53L4 54ZM5 26L20 25M5 39L21 38M51 6Q41 10 29 11M27 19L58 17M25 31L59 29M31 22L32 41M51 21L50 42M28 43L56 41M42 11L41 54M25 54L60 52',
+  理:'M3 13L25 11M4 29L23 27M14 12L13 48M3 51L25 42M30 8L58 6L57 35L30 37ZM31 22L57 20M45 8L44 55M30 46L57 44M25 56L61 54',
+  论:'M7 8L17 17M3 28L19 25L17 52L25 45M43 7Q35 24 25 29M43 8Q50 21 61 28M35 32L34 50Q35 58 54 54L59 46M35 43L54 33',
+  启:'M26 5L34 12M15 18L52 15L50 30L16 32M15 17Q16 41 5 56M24 40L56 38L54 55L24 57Z',
+  动:'M4 12L29 10M2 25L31 23M16 26L7 47L27 43M23 34L31 48M33 21L60 19L56 52Q55 59 46 54M46 6Q47 39 28 56'
+}
+
+export function corgiNap(c) {
+  const sea='#31505a', ochre='#da985e', pale='#f0d7a9', warm='#ba6952'
+  rect(c,wash(c,0,60,20,470,'#415963',sea,'#283c48'),12,69,417,386)
+  rect(c,pale,22,83,398,4)
+  rect(c,pale,22,441,398,5)
+  dot(c,'#d9a772',221,161,121,112)
+  dot(c,'#eac48a',220,157,113,104)
+  path(c,'#29404a','M52 239Q181 209 356 232L388 268Q234 302 48 268Z')
+  path(c,warm,'M62 244Q185 215 348 238L373 263Q231 288 54 260Z')
+  path(c,pale,'M69 246Q199 224 345 244M70 257Q233 279 353 254',2.5)
+
+  // A curled body, tucked white paws and tall triangular corgi ears.
+  path(c,lampblack,'M116 182Q151 117 244 127Q316 130 338 177Q357 213 323 237Q292 254 213 244L147 253Q103 248 90 227Q76 211 94 196L89 148Q89 106 111 121L146 152Q165 104 184 113Q195 118 186 161Q191 179 178 194Z')
+  path(c,ochre,'M152 175Q184 130 245 134Q307 136 331 180Q350 213 319 230Q290 247 206 238L156 241Z')
+  path(c,warm,'M221 145Q283 131 320 166Q345 192 332 212Q309 189 277 193Q271 166 221 145Z')
+  path(c,pale,'M157 171Q175 167 185 179Q194 198 211 216Q225 226 244 226Q259 239 228 241L155 244Z')
+  path(c,pale,'M286 221Q317 213 325 226Q324 241 297 243L276 241Q263 234 286 221Z')
+  path(c,lampblack,'M315 209Q342 205 353 219Q360 236 339 243Q349 232 337 228Q321 231 315 221Z')
+  path(c,ochre,'M319 213Q342 211 348 221Q353 232 343 237Q349 223 330 225Z')
+  path(c,ochre,'M98 193Q93 173 97 141Q97 119 110 130L147 163Q162 131 178 119Q187 117 180 158Q191 181 170 208Q143 236 112 234Q88 227 91 213Z')
+  path(c,warm,'M103 142Q107 133 132 163L106 175Z M156 163Q162 142 176 128L173 169Z')
+  path(c,pale,'M147 166Q153 180 145 189Q133 179 121 192Q116 202 99 201Q84 213 99 225Q120 243 151 233Q170 222 176 205Q168 184 147 166Z')
+  path(c,lampblack,'M116 198Q125 205 136 197 M151 193Q159 197 166 190',3)
+  dot(c,lampblack,93,211,8,5,-.32)
+  path(c,lampblack,'M100 220Q108 226 119 221 M150 232Q166 221 192 228Q201 233 194 240L156 242',2.7)
+  path(c,pale,'M155 234Q174 225 190 231Q200 235 191 238L157 240Z')
+  path(c,pale,'M277 100h17l-17 13h18m12-35h22l-22 17h23m9-45h27l-27 20h28',3.6)
+
+  // A two-color registration offset gives the slogan the old painted edge.
+  for(const [dx,dy,ink] of [[3,4,lampblack],[0,0,pale]]) {
+    for(const [phrase,x,y,scale] of [['大睡理论',74,294,1.12],['启动',146,383,.98]]) {
+      c.save()
+      c.translate(x+dx,y+dy)
+      c.scale(scale,scale)
+      c.lineCap=c.lineJoin='round'
+      for(const ch of phrase) {
+        path(c,phrase==='启动'&&dx===0?'#f4bf73':ink,napLetters[ch],7)
+        c.translate(65,0)
+      }
+      c.restore()
+    }
   }
-  rect(c,lampblack,-74,-61,134,122)
-  for(let j=0;j<16;j++) {
-    const x=-61+8*j
-    c.save()
-    c.translate(x,0)
-    path(c,j%2?twine:milk,'M0-60C-35-19-12 57 3 60C-15 33-20-27 4-60')
-    c.restore()
-  }
-  dot(c,lampblack,74,0,27,83)
-  dot(c,rust,71,0,27,76)
-  dot(c,milk,73,0,10,31)
-  dot(c,lampblack,75,-1,9,22)
-  c.restore()
-  path(c,twine,'M153 108C46 108 56 196 71 194C2 184 52 105 6 92Q99 97 82 155Q75 130 153 108')
-  path(c,rust,'M388 93C301 143 392 165 322 196C428 204 351 136 388 93')
-  caps(c,'COPPER',36,225,369,48,twine,16,26)
-  caps(c,'WIRE',22,288,392,92,milk,26,21)
-  caps(c,'BRAIDED CORD',43,400,355,28,milk,16,33)
+  path(c,'#e6a96c','M63 412h55M308 412h64',3)
 }
 
 function petal(c,jade,gold) {

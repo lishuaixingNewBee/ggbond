@@ -4,7 +4,7 @@ export { motorPaint, motorBend } from './motors/paint.js'
 import { restyle } from './motors/shaping.js'
 import { car, carShape } from './motors/car.js'
 import { transit } from './motors/bus.js'
-import { enamel, glass, lamp, chrome, rubber, ink } from './motors/sheet.js'
+import { enamel, glass, lamp, chrome, rubber, ink, stripe } from './motors/sheet.js'
 
 const blue=glass(0x384460), shade=glass(0x232c40), sky=glass(0x7385a1)
 
@@ -70,8 +70,11 @@ function tires(b, width, z, radius) {
 function topper(b, y, parked) {
   const base = [[-.235,y,.38],[.235,y,.38],[.235,y,-.74],[-.235,y,-.74]]
   const ridge = [[-.055,y+.29,.31],[.055,y+.29,.31],[.055,y+.29,-.66],[-.055,y+.29,-.66]]
-  const ad = parked ? 0xe8d7c4 : lamp(0xffbf90,.83)
-  band(b,base,ridge,0x3a3541,{1:ad,3:ad})
+  const print = parked ? 0xfff5e8 : lamp(0xfff5e8,.62)
+  band(b,base,ridge,0x3a3541)
+  for (const i of [1,3]) {
+    stripe(b,project(base,ridge,i),print,.07,.13,.86,.78,.012,1,'didiRoof')
+  }
   cap(b,ridge,0xe5bf90)
 }
 

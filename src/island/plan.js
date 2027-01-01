@@ -82,5 +82,15 @@ export async function needJSON(url) {
 }
 
 export async function loadPlan(url) {
-  return readPlan(await needJSON(url))
+  return readPlan(await (await planResponse(url)).json())
+}
+
+// Published plans use the same gzip payload format as the other island
+// files. Older map indexes still point to the original plain JSON.
+export async function planResponse(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${String(url).split('/').pop()} ${response.status}`)
+  return String(url).endsWith('.bin')
+    ? new Response(response.body.pipeThrough(new DecompressionStream('gzip')))
+    : response
 }

@@ -1,4 +1,5 @@
 import { rng } from '../batch.js'
+import { stationDestinations } from './route.js'
 
 // A narrow service strip at the right of the atlas. Pixels run down the page.
 export function frontPanels(c) {
@@ -117,7 +118,7 @@ export function frontPanels(c) {
     rect('#7b7070',0,0,176,2)
     c.fillStyle = '#ffc367'
     c.textAlign='center'; c.textBaseline='middle'; c.font='bold 23px monospace'
-    c.fillText(n ? 'V  RIVER AV' : 'K  EAST 15 ST',88,21,161)
+    c.fillText((n ? 'V  ' : 'K  ')+stationDestinations[n].toUpperCase(),88,21,161)
     for(let x=2;x<176;x+=3) rect('#2c182477',x,3,1,34)
     for(let y=2;y<39;y+=3) rect('#2c182477',2,y,172,1)
   })

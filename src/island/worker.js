@@ -21,6 +21,7 @@ import {suppressor} from './seams.js'
 import {grounds} from './ground/index.js'
 import {area,reverse} from './polygon.js'
 import {planFile} from './planFile.js'
+import {planResponse} from './plan.js'
 import {waterfront} from './water/walk.js'
 import {make} from './approach/makers.js'
 
@@ -61,13 +62,13 @@ let far = null, feet = null, parks = null, plan = null
 // The waterfront laid from the plan's shore and pier rows (water/walk.js),
 // once a worker.
 let shore = null
-async function shoreOf(base) {
-  shore ??= planOf(base).then(p => p ? waterfront(p) : null).catch(error => { console.error('Island waterfront:',error); return null })
+async function shoreOf(url) {
+  shore ??= planOf(url).then(p => p ? waterfront(p) : null).catch(error => { console.error('Island waterfront:',error); return null })
   return shore
 }
-async function planOf(base) {
-  if (!base) return null
-  plan ??= fetch(new URL('plan.json',base)).then(r => r.ok ? r.arrayBuffer() : null).then(buffer => buffer ? planFile(buffer) : null)
+async function planOf(url) {
+  if (!url) return null
+  plan ??= planResponse(url).then(r => r.arrayBuffer()).then(planFile)
     .catch(error => { console.error('Island plan:',error); return null })
   return plan
 }
@@ -120,8 +121,9 @@ self.onmessage = async ({data}) => {
       const fetched = performance.now()
       // The plan on every part: the block engine draws each part of the
       // same blocks (the roadway is laid only with the base).
+      const planUrl = data.plan ?? (data.base && new URL('plan.json',data.base))
       const result = buildTile(tile,data.bands,{parks:data.detail === 'fine' ? [] : await parksNear(data.base,tile.i,tile.j),low:!!data.low,detail:data.detail,
-        plan:(await planOf(data.base))?.near(tile.i,tile.j) ?? null,water:data.detail === 'mid' || data.detail === 'fine' ? null : (await shoreOf(data.base))?.near(tile.i,tile.j) ?? null})
+        plan:(await planOf(planUrl))?.near(tile.i,tile.j) ?? null,water:data.detail === 'mid' || data.detail === 'fine' ? null : (await shoreOf(planUrl))?.near(tile.i,tile.j) ?? null})
       // The walls, roofs and roadway join one buffer for all tiles on the
       // page (perf/merged.js), which is written as they come: left as they are.
       // Each layer with an index of 16 bits, in pieces where it must be

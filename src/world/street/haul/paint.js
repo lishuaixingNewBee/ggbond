@@ -1,10 +1,10 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
 import { gutters } from '../gutters.js'
-import { line, signs, type, wash } from './lettering.js'
+import { line, type, wash } from './lettering.js'
+import { lalamove, lalamoveBadge } from '../branding.js'
 
-// Stable livery per vehicle. Cool/warm chooses between the two rows of
-// hand-painted signs and the green channel chooses the column in each.
+// Stable cab colors and fleet numbers.
 export const haulColors = [
   0x30496d, 0x425574, 0x60748a,
   0x318b9c, 0x628e98, 0x86bfc1,
@@ -13,7 +13,7 @@ export const haulColors = [
 ]
 const width=576, height=456
 const tiles={
-  wrap:[6,6,276,116],
+  wrap:[6,6,276,116], seal:[296,6,80,80],
   shutter:[6,261,158,158], roof:[174,261,90,190],
   screen:[274,261,184,88], door:[467,261,104,88],
   wheel:[274,360,89,90], wear:[373,360,94,57],
@@ -22,26 +22,20 @@ const tiles={
   tape:[6,431,158,19], pair:[478,396,79,9]
 }
 export function tile(name) {
-  // A round crop of just the illustration on the big sign.
-  if(name==='seal') return (u,v)=>[8.5+(u-.5)*90/width,.5+(v-.5)*90/height]
   const [x,y,w,h]=tiles[name]
   const code=name==='wrap'?4:name==='number'?6:2
   return (u,v)=>[code+(x+1+(w-2)*u)/width,1-(y+1+(h-2)*(1-v))/height]
 }
 
-// Keep regular untextured surfaces on the white swatch. Signs on the cab,
-// side and shutter all pull from the same 2 by 2 block of the atlas.
+// Keep regular untextured surfaces on the white swatch. Only fleet
+// numbers vary with cab paint; all trucks share the same cargo wrap.
 export const haulBend = `
   vUv=vec2(.972,.055);
-  if (uv.x>3.5) {
-    vec2 signIndex=vec2(step(.5,coat.g),step(coat.b,coat.r));
-    if (uv.x>7.5) {
-      vec2 motif=mix(vec2(215.,58.),vec2(220.,61.),signIndex.y);
-      float x=mix(motif.x,motif.y+288.,signIndex.x);
-      vUv=uv-vec2(8.5,.5)+vec2((6.+x)/576.,1.-(64.+128.*signIndex.y)/456.);
-    } else if (uv.x>5.5) vUv=uv-vec2(6.-dot(signIndex,vec2(25.,50.))/576.,0.);
-    else vUv=uv-vec2(4.,0.)+vec2(.5,-128./456.)*signIndex;
-  } else if (uv.x>1.5) vUv=uv-vec2(2.,0.);
+  if (uv.x>5.5) {
+    vec2 numberIndex=vec2(step(.5,coat.g),step(coat.b,coat.r));
+    vUv=uv-vec2(6.-dot(numberIndex,vec2(25.,50.))/576.,0.);
+  } else if (uv.x>3.5) vUv=uv-vec2(4.,0.);
+  else if (uv.x>1.5) vUv=uv-vec2(2.,0.);
   else if (uv.x<0.) {
     // The common wheel transform already rotates these vertices. Recover
     // a radial UV in the still wheel so the embossed rim rotates with it.
@@ -297,19 +291,19 @@ export function haulPaint() {
   c.fillStyle='#fff'
   c.fillRect(0,0,width,height)
   for(const [name,[left,top,w,h]] of Object.entries(tiles)) {
-    const badge=name==='number'
-    const count=name==='wrap'||badge?4:1
+    const count=name==='number'?4:1
     for(let i=0;i<count;i++) {
-      const x=left+(badge?25*i:(i%2)*288),y=top+(!badge&&i>1?128:0)
+      const x=left+25*i,y=top
       c.save()
       c.translate(x,y)
       c.beginPath()
       c.rect(0,0,w,h)
       c.clip()
       if(name==='wrap') {
-        signs[i](c)
+        lalamove(c,w,h)
         rolled(c,w,h,r)
-      } else if(name==='screen'||name==='door') sky(c,w,h,r,name==='screen')
+      } else if(name==='seal') lalamoveBadge(c,w,h)
+      else if(name==='screen'||name==='door') sky(c,w,h,r,name==='screen')
       else if(name==='shutter') shutter(c,w,h,r)
       else if(name==='roof') roof(c,w,h,r)
       else if(name==='wheel') wheel(c)

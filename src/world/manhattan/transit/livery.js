@@ -1,15 +1,16 @@
 import { CanvasTexture } from 'three'
 import { rng } from '../../batch.js'
 import { gutters } from '../../street/gutters.js'
+import { didi } from '../../street/branding.js'
 
 const width=640, height=288
 const tiles={
   front:[4,4,200,88], rear:[212,4,136,88], window:[356,4,118,88], coach:[482,4,150,88],
   bay0:[4,100,86,95], bay1:[98,100,86,95], bay2:[192,100,86,95],
   poster:[286,100,192,49,6], theatre:[286,157,192,49],
-  seal:[486,100,56,54], cab:[550,100,82,54,8],
+  seal:[486,100,56,54], cab:[550,100,82,25,8],
   plate:[486,162,69,31], type:[563,162,69,31],
-  check:[4,203,270,80,8], blind:[282,214,190,31], scuff:[282,253,190,30],
+  didi:[4,203,270,60,8], blind:[282,214,190,31], scuff:[282,253,190,30],
   grille:[480,207,83,73], lamp:[571,205,61,38], diagram:[571,249,38,34]
 }
 
@@ -233,8 +234,7 @@ function graphics(c,r,key,w,h) {
     ellipse(c,'#246073',28,27,21)
     for(let i=0;i<3;i++)polygon(c,shell,10+i*2,16+i*7,45-i*2,11+i*7,31-i*3,20+i*7,16+i*2,21+i*7)
   } else if(key==='cab') {
-    wash(c,w,h,'#f99845','#ffecc3','#fac56b')
-    words(c,'TAXI',8,12,w-16,h-24,ink)
+    didi(c,w,h,true)
   } else if(key==='plate'){
     wash(c,w,h,'#ffc26c','#ffd89e','#ecac50')
     rect(c,ink,0,0,w,9)
@@ -243,18 +243,8 @@ function graphics(c,r,key,w,h) {
   } else if(key==='type') {
     rect(c,'#ffcb82',0,0,w,h)
     for(let i=0;i<16;i++)words(c,'0123456789EKMRVY'[i],2.1+8*(i%8),3+14*Math.floor(i/8),5.8,10,ink)
-  } else if(key==='check') {
-    // A checker stripe with a toll medallion in the middle.
-    wash(c,w,h,'#eb9b30','#ffcd57','#cb7026')
-    for(let j=0;j<2;j++)for(let i=0;i<17;i++)if((i+j)%2)rect(c,ink,i*16,6+j*14,16,14)
-    rect(c,ink,0,38,w,3)
-    words(c,'METERED',8,51,80,18,ink)
-    words(c,'CITY CAB',182,51,81,18,ink)
-    ellipse(c,ink,w*.5,40,38)
-    ellipse(c,shell,w*.5,40,32)
-    ellipse(c,ink,w*.5,40,29)
-    polygon(c,shell,113,40,129,36,135,15,140,36,157,40,140,45,135,64,129,45)
-    ellipse(c,ink,135,40,4)
+  } else if(key==='didi') {
+    didi(c,w,h)
   } else if(key==='blind') {
     rect(c,'#130f23',0,0,w,h)
     words(c,'M8',5,4,34,23,'#ffb747')
