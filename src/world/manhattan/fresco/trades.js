@@ -43,8 +43,8 @@ export function flour(c) {
 
 export function eye(c) {
   const {path,line,daub,type,arc,write}=pens(c)
-  type(green,'BIG EYE',6,4,137,40,1.4,.06)
-  type(chalk,'BIG EYE',4,2,137,40,1.4,.06)
+  type(green,'BIG DAN',6,4,137,40,1.4,.06)
+  type(chalk,'BIG DAN',4,2,137,40,1.4,.06)
   path(navy,'M2 78Q35 33 108 66L137 47L131 72L144 90L111 81L74 111L77 100Q27 111 2 78')
   path(mint,'M8 75Q42 38 104 69L71 64L52 72L71 66L108 73L83 79L104 78L73 94L60 93L41 99L17 86L30 87L17 76')
   daub(ivory,43,73,22)
@@ -53,7 +53,7 @@ export function eye(c) {
   daub(tar,43,73,12)
   daub(chalk,47,68,4)
   line(green,3,'M8 111H141M7 144H140')
-  type(chalk,'COD LIVER OIL',3,115,142,25,1)
+  type(chalk,'BIE ZHUANG BI',3,115,142,25,1)
   write(oat,'A SPOON A DAY',26,150,99,9,1.84)
 }
 

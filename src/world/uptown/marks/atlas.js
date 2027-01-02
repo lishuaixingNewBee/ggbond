@@ -115,7 +115,7 @@ export function press(low) {
   const wall=[tug,scale,piano,corgiNap,tile,silks].map((paint,i)=>
     place((i%3)*340,384+Math.floor(i/3)*320,340,320,3,0,440,480,c=>{
       paint(c)
-      scour(c,random,[.42,.8,.69,.25,.55,.45][i])
+      scour(c,random,[.27,.49,.69,.25,.55,.45][i])
     }))
   distress(c,s,random)
   const map=new CanvasTexture(canvas)

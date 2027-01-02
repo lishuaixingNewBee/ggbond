@@ -1,3 +1,4 @@
+import {brushWord} from '../../uptown/marks/ink.js'
 import {pens} from './pens.js'
 
 // A brass shop clock at closing time. The ginkgo leaves, wheel teeth
@@ -79,6 +80,13 @@ export function vigil(c){
   star(paper,41,78,11,.56)
   star(paper,187,142,8,.61)
   star(cream,28,170,5,.72)
+  // Small enamel plaque under the clock. Brass outline and uneven painted strokes.
+  path(ink,'M26 172L151 164L154 194L30 205Z')
+  line(brass,1.6,'M30 176L147 168L150 191L33 201Z')
+  c.save()
+  c.transform(1,-.066,0,1,34,177)
+  brushWord(c,'江西老表',0,0,26,cream,5.3)
+  c.restore()
 }
 
 // The courier's front wheel is also the counterweight to the bag.
