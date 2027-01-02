@@ -66,7 +66,6 @@ npm run build
 - 特别鸣谢开源项目 Swingverse。游戏代码与原项目画作遵循 MIT 许可证。[Swingverse](https://swingverse.app/) · [LICENSE](LICENSE)
 - 当前角色模型和骨骼来源见[角色素材说明](art/people/ayaka/README.md)。
 - 曼哈顿数据来自纽约市开放数据；地标品牌标识归各自权利人所有。[NYC Open Data 条款](https://opendata.cityofnewyork.us/overview/#termsofuse) · [地图数据](data/island/) · [招牌素材](art/landmarks/README.md)
-- 旧版昵称过滤词源自 Shutterstock 的词表，采用 CC BY 4.0。[词表](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) · [许可](https://creativecommons.org/licenses/by/4.0/)
 
 ---
 
@@ -132,4 +131,3 @@ Live radio needs a network connection. New York's public music station connects 
 - With special thanks to the open-source Swingverse project. The game code and the original project's artwork are under the MIT License. [Swingverse](https://swingverse.app/) · [LICENSE](LICENSE)
 - See the [character asset notes](art/people/ayaka/README.md) for the current character model and skeleton sources.
 - Manhattan data comes from NYC Open Data; landmark and brand marks belong to their respective owners. [NYC Open Data terms](https://opendata.cityofnewyork.us/overview/#termsofuse) · [Map data](data/island/) · [Signage assets](art/landmarks/README.md)
-- The legacy nickname filter word list comes from Shutterstock's list under CC BY 4.0. [Word list](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) · [License](https://creativecommons.org/licenses/by/4.0/)

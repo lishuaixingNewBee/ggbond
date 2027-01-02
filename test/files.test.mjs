@@ -52,7 +52,7 @@ test('a file the asset host sends by itself gets the headers the Worker gives it
 
 test('the page, the scene and the Worker\'s routes still reach the Worker',()=>{
   for(const path of ['/','/index.html','/scene/36a0d105594b6746-0','/play','/play/live','/play/attempt',
-    '/vitals','/race/board']){
+    '/vitals']){
     assert.ok(workerFirst.some(rule=>glob(rule).test(path)),path)
     assert.ok(!direct().some(([rule])=>glob(rule).test(path)),path)
   }
@@ -88,5 +88,14 @@ test('community publishing is unavailable over HTTP',async()=>{
     assert(!workerFirst.some(rule=>glob(rule).test(path)),path)
     const response=await worker.fetch(new Request('https://example.com'+path,{method}),{})
     assert.equal(response.status,404,path)
+  }
+})
+
+test('the game server retired online race endpoints',async()=>{
+  const PLAY={prepare(){assert.fail('Unexpected leaderboard database access')}}
+  for (const [method, path] of [['GET','/race/board'],['POST','/race/start'],
+    ['POST','/race/submit'],['POST','/race/name']]) {
+    assert(!workerFirst.some(rule=>glob(rule).test(path)),path)
+    assert.equal((await worker.fetch(new Request('https://example.com'+path,{method}),{PLAY})).status,404,path)
   }
 })

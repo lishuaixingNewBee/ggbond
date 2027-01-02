@@ -1232,7 +1232,7 @@ test('a page tells the heavy thing it is about to do before it begins, and the p
 
 test('each heavy act is told where it begins',()=>{
   const read=path=>readFileSync(new URL('../src/'+path,import.meta.url),'utf8')
-  const main=read('main.js'),stage=read('render/index.js'),crowd=read('crowd/index.js'),figures=read('crowd/actors.js'),
+  const main=read('main.js'),stage=read('render/index.js'),
     city=read('island/index.js'),sound=read('sound.js')
   // The level of detail, ahead of whoever makes anything again for it.
   assert.match(main,/\nconst report=proof\?null:vitals\(\)\n(?:\/\/.*\n)*quality\.on\(\(\)=>report\?\.act\('size'\)\)\n/)
@@ -1243,12 +1243,6 @@ test('each heavy act is told where it begins',()=>{
   assert.match(main,/\n    ctx\.act=report\.act\n/)
   assert.match(main,/report\.act\('tile'\)\n      try\{send\(meshes\)\}/)
   assert.match(main,/report\.act\('light'\)\n      rebake\(part\)/)
-  // The others: before their lines and names are compiled, before they are
-  // made, and before each lot of them is compiled.
-  assert.equal(crowd.match(/\n\s+ctx\.act\?\.\('others'\)\n/g)?.length,2)
-  assert.match(crowd,/ctx\.act\?\.\('others'\)\n  try\{\n    renderer\.setRenderTarget\(target\)\n    compiled=renderer\.compileAsync\(/)
-  assert.match(crowd,/ctx\.act\?\.\('others'\)\n    characters=actors\(/)
-  assert.match(figures,/light\.ctx\?\.act\?\.\('others'\)\n    try\{\n      renderer\.setRenderTarget\(target\)\n      compiled=renderer\.compileAsync\(/)
   // A builder started or let go in play, and parts of the city let go.
   assert.match(city,/\n    if \(regrow\?\.\(performance\.now\(\),ctx\.act\)\) regrow = null\n/)
   assert.match(city,/surplus\(spares,held-most\)\) \{\n      ctx\.act\?\.\('drop'\)\n/)

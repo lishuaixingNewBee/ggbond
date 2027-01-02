@@ -1,7 +1,6 @@
 // The result card and the short note shown while a course is loading.
 import { time } from '../routes/hud.js'
 import { glyphs } from './maker.js'
-import './card.css'
 
 const kbd = k => '<kbd>'+k+'</kbd>'
 

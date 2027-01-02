@@ -3,7 +3,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {live,span,fresh} from '../worker/live.js'
 import worker from '../worker/index.js'
-import {floor,every,hold,worth,spoken,ask,poll} from '../src/game/live.js'
 import {database} from './d1.mjs'
 
 const now=Date.UTC(2026,11,14,12)
@@ -123,33 +122,6 @@ test('live: the Worker answers /play/live wherever it is asked, home or not',asy
   assert.equal((await worker.fetch(new Request('https://swing.example/play/live'),{})).status,204)
 })
 
-test('pill: the number from 100 players, else the word Multiplayer, read aloud as a way to the panel',()=>{
-  assert.equal(floor,100)
-  for(const n of [null,undefined,0,99,NaN,99.5,'150',-1])assert.equal(worth(n),false,String(n))
-  for(const n of [100,187,12345])assert.equal(worth(n),true)
-  assert.equal(spoken(187),'187 人正在游玩，打开多人游戏')
-  assert.equal(spoken(1234),'1,234 人正在游玩，打开多人游戏')
-  for(const n of [null,0,99])assert.equal(spoken(n),'打开多人游戏',String(n))
-})
-
-test('pill: Multiplayer, always there while the HUD is up, the count beside the word from 100 players',()=>{
-  const source=readFileSync(new URL('../src/game/live.js',import.meta.url),'utf8')
-  const pill=source.slice(source.indexOf('export function livePill'),source.indexOf('// The course, the second button'))
-  // Shown from the first answer, whatever it is.
-  assert.match(pill,/const show = on && answered/)
-  assert.match(pill,/root\.classList\.toggle\('counted',worth\(n\)\)/)
-  assert.match(pill,/\$\{people\}<span class="name">多人游戏<\/span>/)
-  assert.match(source,/\.ink-live \.count \{display:none;/)
-  assert.match(source,/\.ink-live\.counted \.count \{display:flex\}/)
-  // On a phone the people stand for the word, and the button keeps its
-  // full name for a screen reader.
-  assert.match(source,/@media \(max-width:599px\) \{\n  \.ink-live \.name \{display:none\}\n\}/)
-  assert.match(pill,/root\.setAttribute\('aria-label',spoken\(n\)\)/)
-  assert.match(pill,/root\.setAttribute\('aria-haspopup','dialog'\)/)
-  // No word that folds away.
-  assert.doesNotMatch(source,/classList.add\('folded'\)|Playing</)
-})
-
 test('the course button opens the map from the top-right row',()=>{
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8')
   const overlay=readFileSync(new URL('../src/game/input/overlay.js',import.meta.url),'utf8')
@@ -157,78 +129,4 @@ test('the course button opens the map from the top-right row',()=>{
   assert.match(overlay,/corner\.insertBefore\(node, corner\.querySelector\('\.pause'\)\)/)
   assert.match(main,/courseButton\(\{open:\(\)=>page\('map'\)\}\)/)
   assert.match(main,/ui\.menu\.openPanel\('play',at\)/)
-})
-
-test('pill: the count, or nothing when it cannot be had',async()=>{
-  const answer=(status,body)=>async(path,init)=>{
-    assert.equal(path,'/play/live')
-    assert.equal(init.credentials,'same-origin')
-    return new Response(body===undefined?null:typeof body==='string'?body:JSON.stringify(body),{status})
-  }
-  assert.equal(await ask(answer(200,{live:187,at:1})),187)
-  assert.equal(await ask(answer(204)),null)
-  assert.equal(await ask(answer(503,{error:'busy'})),null)
-  assert.equal(await ask(answer(404)),null)
-  assert.equal(await ask(answer(200,'<html>')),null)
-  assert.equal(await ask(answer(200,{live:'many'})),null)
-  assert.equal(await ask(async()=>{throw new TypeError('Failed to fetch')}),null)
-})
-
-// A page whose visibility the test sets, and timers the test runs.
-function clock(){
-  const page=new EventTarget()
-  page.hidden=false
-  const timers=new Map
-  let id=0
-  return {page,timers,
-    wait:(f,ms)=>{timers.set(++id,{f,ms});return id},
-    stop:k=>{timers.delete(k)},
-    async run(){
-      const [[k,{f,ms}]]=timers
-      timers.delete(k)
-      assert.equal(ms,every)
-      await f()
-    },
-    hide(on){page.hidden=on;page.dispatchEvent(new Event('visibilitychange'))}}
-}
-const settle=()=>new Promise(r=>setTimeout(r,0))
-
-test('pill: asks every thirty seconds while the tab is on show, and stops while it is hidden',async()=>{
-  assert.equal(every,30000)
-  const t=clock()
-  let asked=0
-  const seen=[]
-  const read=async()=>{asked++;return asked===3?null:100+asked}
-  const p=poll(read,n=>seen.push(n),t)
-  await settle()
-  assert.equal(asked,1)
-  assert.deepEqual(seen,[101])
-  assert.equal(t.timers.size,1)
-  await t.run();await settle()
-  assert.equal(asked,2)
-  // Hidden: the next ask is called off, and none is made.
-  t.hide(true)
-  assert.equal(t.timers.size,0)
-  assert.equal(p.waiting,false)
-  await settle()
-  assert.equal(asked,2)
-  // On show again: at once, then every thirty seconds. A failure is passed on.
-  t.hide(false);await settle()
-  assert.equal(asked,3)
-  assert.deepEqual(seen,[101,102,null])
-  assert.equal(t.timers.size,1)
-  // Hidden while an answer is on its way: it is passed on, and no next ask.
-  let release
-  const slow=clock(),late=[]
-  poll(()=>new Promise(r=>{release=r}),n=>late.push(n),slow)
-  slow.hide(true)
-  release(150);await settle()
-  assert.deepEqual(late,[150])
-  assert.equal(slow.timers.size,0)
-  p.end()
-  assert.equal(t.timers.size,0)
-})
-
-test('pill: a credit reads in full for four seconds before it folds to its mark',()=>{
-  assert.equal(hold,4000)
 })

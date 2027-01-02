@@ -1,9 +1,9 @@
 // A stand-in for a Cloudflare D1 binding on Node's SQLite, for the unit
-// tests and for trying the leaderboard on a local preview.
+// tests and for trying telemetry on a local preview.
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 
-export function database(file=':memory:',schemas=['play','race','attempts','history','community']){
+export function database(file=':memory:',schemas=['play','totals','attempts','history']){
   const sql=new DatabaseSync(file)
   for(const schema of schemas)sql.exec(readFileSync(new URL('../worker/'+schema+'.sql',import.meta.url),'utf8'))
   const run=(query,args)=>({success:true,meta:{changes:Number(sql.prepare(query).run(...args).changes)}})

@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {activity,digest} from '../worker/activity.js'
-import {race,recount} from '../worker/race.js'
+import {recount} from '../worker/totals.js'
 import {fold,archive,archiveKey,gunzip,archiveAfter,keepDays} from '../worker/history.js'
 import {version} from '../src/game/routes/course.js'
 import {database} from './d1.mjs'
@@ -124,8 +124,6 @@ test('a browser counts once, and as a racer once, however often it comes back',a
   session(sql,{id:'b3',player:b,at:start+6*day,challenges:2,finishes:1})
   assert.deepEqual(await recount(db,start+6*day+minute),{players:2,racers:2})
   same(sql)
-  const board=await (await race(new Request(origin+'/race/board?route='+version),{PLAY:db},start+6*day+minute)).json()
-  assert.deepEqual([board.players,board.racers],[2,2])
 })
 
 test('each pass keeps every total equal to counting every record again',async()=>{
@@ -205,7 +203,7 @@ test('history.sql fills the totals from the records stored, twice changes nothin
   const today=new Date(),start=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate(),12)-4*day
   // A database as it stands before the totals, with the counts the earlier
   // Worker stored from every session.
-  const {db,sql}=database(':memory:',['play','race','attempts'])
+  const {db,sql}=database(':memory:',['play','totals','attempts'])
   const older=()=>sql.exec(`WITH seen AS MATERIALIZED (SELECT COUNT(DISTINCT CASE WHEN challenges>0 THEN player_id END) AS racers,
     COUNT(DISTINCT player_id) AS players FROM play_sessions)
     INSERT INTO race_stats (key,value,at) SELECT 'racers',racers,0 FROM seen UNION ALL SELECT 'players',players,0 FROM seen WHERE true
@@ -217,7 +215,7 @@ test('history.sql fills the totals from the records stored, twice changes nothin
   }
   session(sql,{id:'s1',player:'p1',at:start+3*day+50*minute,revision:2,challenges:1,active:120000})
   older()
-  const before=await (await race(new Request(origin+'/race/board?route='+version),{PLAY:db},start+4*day)).json()
+  const before=Object.fromEntries(sql.prepare('SELECT key,value FROM race_stats').all().map(row=>[row.key,row.value]))
   assert.deepEqual([before.players,before.racers],[15,full(sql).totals[0][1]])
   // A Worker deployed before the tables are made changes nothing stored.
   await assert.rejects(recount(db,start+4*day),/no such table/)
@@ -246,7 +244,7 @@ test('history.sql fills the totals from the records stored, twice changes nothin
   sql.exec(history)
   assert.equal(dump(sql),after)
   // On an empty database it only makes the tables.
-  const empty=database(':memory:',['play','race','attempts'])
+  const empty=database(':memory:',['play','totals','attempts'])
   empty.sql.exec(history)
   assert.deepEqual(kept(empty.sql).totals,[[0,0]])
   same(empty.sql)

@@ -429,7 +429,7 @@ test('a record that waited is replaced by a later one, never the other way',asyn
 })
 
 test('without its table the Worker drops attempts quietly; other failures answer 503',async()=>{
-  const {post,rows,sql}=site({schemas:['play','race']})
+  const {post,rows,sql}=site({schemas:['play']})
   assert.equal(await post(record()),204)
   assert.throws(()=>rows(),/no such table/)
   // Through the Worker's own front door, too, and /play is untouched.

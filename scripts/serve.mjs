@@ -1,6 +1,6 @@
 // Preview dist/ as static files, or serve a test build through the Worker.
-// node scripts/serve.mjs [--build dist|test|capture|edge] [--port 4173] [--board]
-// --board adds a leaderboard and play counts kept in memory until the server stops.
+// node scripts/serve.mjs [--build dist|test|capture|edge] [--port 4173] [--stats]
+// --stats enables play telemetry kept in memory until the server stops.
 import {once} from 'node:events'
 import {createServer} from 'node:http'
 import {access,readFile} from 'node:fs/promises'
@@ -58,7 +58,7 @@ export async function serve(build,port,host='127.0.0.1',bindings={},route=null){
   })
   function respond(request){
     const path=new URL(request.url).pathname
-    if(!staticBuild||/^\/(?:live|radio)\//.test(path)||(bindings.PLAY&&/^\/(?:race\/|play|vitals)/.test(path))){
+    if(!staticBuild||/^\/(?:live|radio)\//.test(path)||(bindings.PLAY&&/^\/(?:play|vitals)/.test(path))){
       return worker.fetch(request,{ASSETS,...bindings})
     }
     return ['GET','HEAD'].includes(request.method)?ASSETS.fetch(request):new Response(null,{status:405})
@@ -69,13 +69,13 @@ export async function serve(build,port,host='127.0.0.1',bindings={},route=null){
 }
 
 if(import.meta.main){
-  const {values:{build,port,board}}=parseArgs({options:{build:{type:'string',default:'dist'},port:{type:'string'},
-    board:{type:'boolean'}}})
+  const {values:{build,port,stats}}=parseArgs({options:{build:{type:'string',default:'dist'},port:{type:'string'},
+    stats:{type:'boolean'}}})
   const host=process.env.HOST||'127.0.0.1'
-  const bindings=board?{PLAY:(await import('../test/d1.mjs')).database().db}:{}
+  const bindings=stats?{PLAY:(await import('../test/d1.mjs')).database().db}:{}
   const server=await serve(build,Number(port||process.env.PORT||4173),host,bindings)
-  // The board's scheduled recount, as the Worker config runs it when deployed.
-  if(board){
+  // Fold telemetry as the deployed Worker does.
+  if(stats){
     const recount=()=>worker.scheduled({},bindings,{waitUntil:work=>work.catch(()=>{})})
     recount()
     setInterval(recount,600000).unref()

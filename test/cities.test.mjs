@@ -1,19 +1,13 @@
-// Two cities: which one a page builds, the title card that names it, the
-// share text and link that carry it, and the other city's board.
+// City selection, map links and the race title.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
 
 const stored=new Map()
 globalThis.localStorage={getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,String(v))}
-globalThis.__SITE__={origin:'https://example.com',title:'swing city'}
 const map=await import('../src/map.js')
 const {createRoutes,titleTime}=await import('../src/game/routes.js')
-const share=await import('../src/game/routes/share.js')
-const {leaderboard}=await import('../src/game/routes/board.js')
 const loop=await import('../src/game/routes/course.js')
-const {race}=await import('../worker/race.js')
-const {database}=await import('./d1.mjs')
 
 test('cities: Sunset City by default, and an explicit choice survives a reload',()=>{
   stored.clear()
@@ -83,14 +77,6 @@ test('cities: display names and hash addresses',()=>{
   assert.equal(map.cityAddress('manhattan','https://example.com/'),'https://example.com/#/manhattan')
 })
 
-test('cities: a share names the city and the course, and links to the game alone',()=>{
-  assert.equal(share.link,'https://example.com/')
-  const words=share.words({time:12345})
-  assert.match(words,new RegExp(map.cityName()))
-  assert.match(words,/天台竞速/)
-  assert.match(words,/2:03\.45/)
-})
-
 const move=(routes,input={})=>{
   const position=new Vector3(loop.start.x,loop.start.y,loop.start.z),motor={position,velocity:new Vector3(),action:{mode:'ground'}}
   routes.step(1,1/60,motor,input)
@@ -130,22 +116,4 @@ test('title card: the first move takes it away',()=>{
     move(routes,input)
     assert.equal(routes.titled,false,JSON.stringify(input))
   }
-})
-
-test('board: a Manhattan page reads and posts to its own board, under its own key',async()=>{
-  const {choose}=await import('../src/game/routes/chosen.js')
-  const island=await import('../src/game/routes/manhattan.js')
-  const {db}=database()
-  const asked=[]
-  globalThis.fetch=async(path,init={})=>{
-    asked.push(path)
-    return race(new Request('https://example.com'+path,init),{PLAY:db},Date.UTC(2026,11,14,12))
-  }
-  choose(island)
-  try{
-    const board=leaderboard()
-    await board.probe()
-    assert.equal(board.status,'on')
-    assert.deepEqual(asked,['/race/board?route='+island.version])
-  }finally{choose(loop)}
 })

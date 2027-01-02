@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {activity} from '../worker/activity.js'
 import {attempts} from '../worker/attempts.js'
 import {vitals} from '../worker/vitals.js'
-import {recount} from '../worker/race.js'
+import {recount} from '../worker/totals.js'
 import {tend} from '../worker/index.js'
 import {schema,copy,verify,reverse,quiet,bound,notes,remote,mergeInto} from '../scripts/stats-move.mjs'
 import {version,physics,fastest,rings} from '../src/game/routes/course.js'
@@ -16,7 +16,7 @@ import {database} from './d1.mjs'
 const origin='https://example.com'
 const hour=3600000,day=24*hour
 const start=Date.UTC(2026,11,12,9)
-const all=['play','vitals','race','attempts','history','community']
+const all=['play','vitals','totals','attempts','history']
 
 function post(path,message){
   const body=JSON.stringify(message)

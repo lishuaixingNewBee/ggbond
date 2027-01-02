@@ -3,7 +3,7 @@ import {activity} from './activity.js'
 import {live} from './live.js'
 import {attempts} from './attempts.js'
 import {vitals,sweep} from './vitals.js'
-import {race,recount} from './race.js'
+import {recount} from './totals.js'
 import {radioStream} from './radio.js'
 import {archive} from './history.js'
 import {sender,Tally} from './tally.js'
@@ -86,25 +86,22 @@ export function moved(request,home){
   }})
 }
 
-// The databases. PLAY holds the race: boards, names, tickets, published
-// courses. The play records (sessions, attempts, load tallies) and their
-// totals go to STATS when it is bound, else to PLAY as well, so a burst of
-// them never holds up a race time. With the TALLY Durable Object bound they
+// The databases. The play records (sessions, attempts and load tallies)
+// go to STATS when bound, or to the legacy PLAY database. With the TALLY Durable Object bound they
 // wait there a few seconds and go in batches (tally.js); BUFFER=off writes
 // them one request at a time, as before.
 export const statsOf=env=>env.STATS??env.PLAY
 async function telemetry(request,env,ctx,path){
   const stats=statsOf(env),send=sender(env,ctx)
   if(path==='/play')return activity(request,stats,Date.now(),{send})
-  if(path==='/play/attempt')return attempts(request,stats,Date.now(),{send,play:env.PLAY,remember:true})
+  if(path==='/play/attempt')return attempts(request,stats,Date.now(),{send})
   if(path==='/vitals')return vitals(request,stats,Date.now(),{send})
   return live(request,stats,undefined,undefined,{store:env.STATS?'live_stats':'race_stats'})
 }
 const telemetryPaths=new Set(['/play','/play/live','/play/attempt','/vitals'])
 
 // The schedule's pass: the totals kept up from the play records changed
-// since the last one, the two counts the leaderboard shows copied to the
-// race's database, then, with an archive bound, the oldest day of raw
+// since the last one, the totals copied to the legacy database, then, with an archive bound, the oldest day of raw
 // records moved into it (history.js), and load tallies past 90 days swept.
 export async function tend(env,now=Date.now()){
   const stats=statsOf(env)
@@ -128,8 +125,7 @@ export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url),path=url.pathname
     if(telemetryPaths.has(path))return telemetry(request,env,ctx,path)
-    if(path.startsWith('/race/'))return race(request,env)
-    if(path.startsWith('/live/')||path.startsWith('/radio/'))return radioStream(request)
+      if(path.startsWith('/live/')||path.startsWith('/radio/'))return radioStream(request)
     const move=moved(request,env.HOME)
     if(move)return move
     const response=await serve(request,env,url,path)

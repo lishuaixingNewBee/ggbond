@@ -11,12 +11,9 @@ import {activity} from '../worker/activity.js'
 import {attempts} from '../worker/attempts.js'
 import {vitals} from '../worker/vitals.js'
 import {live} from '../worker/live.js'
-import {race,recount} from '../worker/race.js'
-import {courseOf,remembered} from '../worker/courses.js'
+import {recount} from '../worker/totals.js'
 import worker,{tend} from '../worker/index.js'
 import {version,physics,fastest} from '../src/game/routes/course.js'
-import {leaderboard,later} from '../src/game/routes/board.js'
-import {encode} from '../src/game/courses/code.js'
 import {database} from './d1.mjs'
 
 const origin='https://example.com'
@@ -25,7 +22,7 @@ const day=86400000
 const uuid=()=>crypto.randomUUID()
 
 const stats=()=>database(':memory:',['play','vitals','attempts','history','stats'])
-const play=()=>database(':memory:',['race','community'])
+const play=()=>database(':memory:',['totals'])
 
 function post(path,message){
   const body=JSON.stringify(message)
@@ -355,7 +352,7 @@ test('records of one session go to one object, error tallies to the first',async
   assert.equal(sender({},ctx),null)
 })
 
-test('the play records go to STATS, the race to PLAY, and a STATS in trouble leaves the race alone',async()=>{
+test('the play records go to STATS with PLAY as a fallback',async()=>{
   const s=stats(),p=play()
   const env={PLAY:p.db,STATS:s.db}
   const r=report(uuid(),uuid(),1,60000)
@@ -371,21 +368,6 @@ test('the play records go to STATS, the race to PLAY, and a STATS in trouble lea
   assert.equal((await response.json()).live,1)
   assert.equal(s.sql.prepare("SELECT value FROM live_stats WHERE key='live'").get().value,1)
   assert.equal(p.sql.prepare("SELECT COUNT(*) AS n FROM race_stats WHERE key='live'").get().n,0)
-  // Overloaded STATS: play reports are refused, a race time still goes on.
-  env.STATS={prepare(){throw new Error('D1 DB is overloaded')},batch(){throw new Error('D1 DB is overloaded')}}
-  assert.equal((await worker.fetch(post('/play',report(uuid(),uuid(),1,1000)),env)).status,503)
-  const start=await (await worker.fetch(post('/race/start',{v:1,route:version}),env)).json()
-  const weight=fastest.map(f=>f+50),whole=weight.reduce((a,b)=>a+b)
-  let sum=0
-  const splits=weight.map(w=>Math.round(6000*(sum+=w)/whole))
-  // The ticket must be older than the run it names.
-  const realNow=Date.now
-  Date.now=()=>realNow()+70000
-  try{
-    const sent=await worker.fetch(post('/race/submit',{v:1,route:version,id:uuid(),name:'Rook',token:start.token,splits,input:'keyboard'}),env)
-    assert.equal(sent.status,200)
-  }finally{Date.now=realNow}
-  assert.equal(p.sql.prepare('SELECT COUNT(*) AS n FROM race_times').get().n,2)
   // Without STATS, everything goes to PLAY, as before.
   const one=stats()
   assert.equal((await worker.fetch(post('/play',r),{PLAY:one.db})).status,204)
@@ -420,66 +402,6 @@ test('the schedule keeps the totals on STATS and copies the two counts to PLAY, 
   assert.deepEqual(s.sql.prepare('SELECT day FROM load_counts').all().map(r=>r.day),['2026-12-12'])
 })
 
-test('the submitter sees their own time at once, whatever the shared cache holds',async()=>{
-  const {db}=play()
-  const store=new Map
-  const cache={match:async r=>store.get(r.url)?.clone(),put:async(r,res)=>{store.set(r.url,res)}}
-  const env={PLAY:db}
-  let now=noon
-  const call=async(path,message)=>{
-    const response=await race(message?post(path,message):new Request(origin+path),env,now,cache)
-    return {cache:response.headers.get('Cache-Control'),data:await response.json()}
-  }
-  // The board read and shared while empty.
-  assert.deepEqual((await call('/race/board?route='+version)).data.boards.all.rows,[])
-  const {data:{token}}=await call('/race/start',{v:1,route:version})
-  now+=70000
-  const weight=fastest.map(f=>f+50),whole=weight.reduce((a,b)=>a+b)
-  let sum=0
-  const splits=weight.map(w=>Math.round(6000*(sum+=w)/whole))
-  const sent=await call('/race/submit',{v:1,route:version,id:uuid(),name:'Rook',token,splits,input:'keyboard'})
-  assert.equal(sent.cache,'no-store')
-  assert.deepEqual([sent.data.best.all,sent.data.rank.all],[6000,1])
-  // The shared lists are still the empty ones for a few seconds; the
-  // player's own read places them by their own time, and is not shared.
-  const mine=await call('/race/board?route='+version+'&mine=6000,6000')
-  assert.deepEqual(mine.data.boards.all.rows,[])
-  assert.deepEqual([mine.data.boards.day.rank,mine.data.boards.all.rank],[1,1])
-  assert.equal(mine.cache,'no-store')
-  now+=10000
-  store.clear()
-  assert.deepEqual((await call('/race/board?route='+version)).data.boards.all.rows.map(r=>r.name),['Rook'])
-})
-
-test('a published course is read once in a while on the edge, and every time elsewhere',async()=>{
-  const {db,sql}=play()
-  let reads=0
-  const watched={prepare:q=>{if(/community_courses/.test(q))reads++;return db.prepare(q)}}
-  const code=encode({city:'sunset',start:{x:94,y:460,z:294},orbs:[{x:40,y:470,z:200},{x:-20,y:470,z:120}]})
-  sql.prepare(`INSERT INTO community_courses (id,code,city,name,player_id,author_name,orbs,created_at)
-    VALUES ('abcd1234',?,'sunset','Short Hop','a','Rook',2,1)`).run(code)
-  const route='c-abcd1234'
-  // Without a time (a submit, a test), each call reads it.
-  assert.equal((await courseOf(watched,route)).title,'Short Hop')
-  assert.equal((await courseOf(watched,route)).title,'Short Hop')
-  assert.equal(reads,2)
-  // With one, it is read once in its time, then again.
-  await courseOf(watched,route,noon)
-  await courseOf(watched,route,noon+remembered-1)
-  assert.equal(reads,3)
-  await courseOf(watched,route,noon+remembered)
-  assert.equal(reads,4)
-  // One taken down is still found for at most that long; one not found is asked again each time.
-  sql.exec("UPDATE community_courses SET hidden=1")
-  assert.equal((await courseOf(watched,route,noon+remembered+1)).title,'Short Hop')
-  assert.equal(await courseOf(watched,route,noon+2*remembered),null)
-  assert.equal(await courseOf(watched,route,noon+2*remembered),null)
-  assert.equal(reads,6)
-  // A city's course is never read.
-  await courseOf(watched,version,noon)
-  assert.equal(reads,6)
-})
-
 test('the count of who is playing is kept in memory beside the location cache',async()=>{
   const {db,sql}=stats()
   await activity(post('/play',report(uuid(),uuid(),1,60000)),db,noon)
@@ -496,62 +418,4 @@ test('the count of who is playing is kept in memory beside the location cache',a
   assert.equal(sql.prepare("SELECT at FROM live_stats WHERE key='live'").get().at,noon/1000+10)
   // A table that is not one of the two is never named.
   assert.equal((await live(get(),db,noon,null,{store:'race_times; DROP TABLE x'})).status,200)
-})
-
-test('the board waits longer each time it finds no answer, a little either side',async()=>{
-  assert.deepEqual([0,1,2,3,4].map(m=>later(m,true,.5)),[10000,20000,30000,30000,30000])
-  assert.deepEqual([0,1,2,3,4,5].map(m=>later(m,false,.5)),[30000,60000,120000,240000,300000,300000])
-  assert.deepEqual([later(0,true,0),later(0,true,1)],[7500,12500])
-  // A run the board cannot take is sent again by itself, each wait longer.
-  const {db}=play()
-  const env={PLAY:db}
-  let now=noon,down=true
-  const realFetch=globalThis.fetch,realTimeout=globalThis.setTimeout,realClear=globalThis.clearTimeout,realRandom=Math.random
-  const waits=[],fired=[]
-  globalThis.fetch=async(path,init={})=>{
-    if(down&&path==='/race/submit')throw new TypeError('Failed to fetch')
-    now+=1000
-    const headers={...init.headers}
-    if(init.body)Object.assign(headers,{Origin:origin,'Content-Length':String(Buffer.byteLength(init.body))})
-    return race(new Request(origin+path,{...init,headers}),env,now)
-  }
-  // The board's own timers are held here; a request's time limit is real.
-  globalThis.setTimeout=(f,ms)=>{
-    if(ms===15000)return {real:realTimeout(f,ms)}
-    const t={f,ms};waits.push(t);return t
-  }
-  globalThis.clearTimeout=t=>{if(t?.real)realClear(t.real);else if(t)t.cleared=true}
-  const standing=()=>waits.filter(w=>!w.cleared)
-  Math.random=()=>.5
-  try{
-    const board=leaderboard()
-    await board.probe()
-    const weight=fastest.map(f=>f+50),whole=weight.reduce((a,b)=>a+b)
-    let sum=0
-    const run={time:6000,splits:weight.map(w=>Math.round(6000*(sum+=w)/whole))}
-    now+=70000
-    assert.equal((await board.submit('Rook',run,'keyboard')).error,'offline')
-    // Each look finds the board but not the way to send: the next wait is longer.
-    for(let i=0;i<3;i++){
-      const next=standing().at(-1)
-      fired.push(next.ms)
-      next.cleared=true
-      await next.f()
-      for(let j=0;j<20;j++)await new Promise(r=>realTimeout(r,0))
-    }
-    assert.deepEqual(standing().map(w=>w.ms),[30000])
-    assert.deepEqual(fired,[10000,20000,30000])
-    down=false
-    const last=standing().at(-1)
-    last.cleared=true
-    await last.f()
-    for(let i=0;i<20&&board.held;i++)await new Promise(r=>realTimeout(r,0))
-    assert.equal(board.held,null)
-    assert.equal(run.sent,true)
-  }finally{
-    globalThis.fetch=realFetch
-    globalThis.setTimeout=realTimeout
-    globalThis.clearTimeout=realClear
-    Math.random=realRandom
-  }
 })

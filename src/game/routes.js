@@ -4,7 +4,6 @@ import { columns } from './routes/columns.js'
 import { spheres } from './routes/spheres.js'
 import { hud } from './routes/hud.js'
 import { footprints } from './routes/minimap.js'
-import { snapshot } from './routes/share.js'
 import { startOrb, inside as inOrb } from './courses/start.js'
 
 // Leave the course for this long, this far past the next checkpoint, and the run ends.
@@ -43,7 +42,7 @@ const keyOf = course => 'rook-race-'+course.version
 
 // A city without a course: free roam only, and nothing drawn.
 const none = () => ({reset(){},roam(){},retitle(){},step(){},draw(){},painted(){},poll(){},roaming:true,state:'idle',
-  active:false,ready:false,mark:0,finished:false,result:null,frame:null,best:null,target:null})
+  active:false,ready:false,mark:0,finished:false,result:null,best:null,target:null})
 
 // `own`: a course in the shape of course.js to race in place of the city's,
 // such as one a player made (courses/).
@@ -73,7 +72,7 @@ export function createRoutes(ctx, own = chosen) {
   // loading screen with the city's rather than in the first frame of play.
   const marks = () => course[0].kind === 'sphere' ? spheres(ctx) : columns(ctx)
   let trail = ctx.scene ? marks() : undefined, panel, orb, best, moved = false, waitMove = false, away = 0, shown = 0
-  let result = null, frame = null, framed = false
+  let result = null
   const news = []
 
   function clear(state='idle') {
@@ -186,7 +185,6 @@ export function createRoutes(ctx, own = chosen) {
       store(key,JSON.stringify(best))
     }
     result = {version,time:run.splits.at(-1),splits:run.splits.slice(),previous,record:run.record}
-    framed = false
     news.push({type:'finish'})
   }
 
@@ -272,16 +270,10 @@ export function createRoutes(ctx, own = chosen) {
     }
     // Paused, the map and the clock stay where they were under the card;
     // the title card and the pointer give way to it (routes/hud.js).
-    panel.draw(camera,run,ctx.others)
+    panel.draw(camera,run)
   }
 
-  // After each painted frame. Keep the picture of the finish for the share
-  // card, and time the title card while it is up.
-  function painted(dt,canvas) {
-    if (run.state === 'done' && !framed && run.t-run.passed > .2) {
-      framed = true
-      try { frame = snapshot(canvas,frame) } catch { frame = null }
-    }
+  function painted(dt) {
     // The title card: the course's name and the line under it, on every load,
     // for a few seconds of play or until the first move.
     if (run.hint && (shown += dt) >= titleTime) run.hint = false
@@ -321,7 +313,6 @@ export function createRoutes(ctx, own = chosen) {
     get elapsed(){return run.elapsed},
     get finished(){return run.state === 'done'},
     get result(){return result},
-    get frame(){return framed ? frame : null},
     get best(){return best ??= savedBest(key,length)},
     // The point on the next column's axis at the player's height, while a
     // run is on. The same vector every frame; read only.

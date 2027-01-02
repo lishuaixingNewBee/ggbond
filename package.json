@@ -18,7 +18,7 @@
     "test:activity": "node --test \"test/*.test.mjs\"",
     "test:context": "vite build --mode test && node test/context.mjs",
     "test:footing": "vite build --mode capture && node scripts/replay.mjs --footing --size 800x450",
-    "test:race": "vite build --mode capture && node test/race.mjs",
+    "test:race": "node --test test/island-race.test.mjs test/local-race-keys.test.mjs",
     "test:course": "vite build --mode capture && node test/course.mjs",
     "test:offload": "vite build --mode capture && node test/offload.mjs",
     "capture": "vite build --mode capture",

@@ -22,12 +22,9 @@ const marks = {
   brick: '<path d="m1.8 13.9 9.4-.3.2 7-9.5.2zm11-.3 9.4.1-.1 7-9.3-.1zM6.7 5.4l10.6-.3.2 6.9-10.7.2z"/>',
   // A map folded in three.
   map: '<path d="M2.2 5.6 7.7 3.3l-.2 15.5-5.4 2.3zM9 3.2l6.1 2.3.1 15.4-6.4-2.2zm7.5 2.2 5.4-2.3-.2 15.5-5.3 2.3z"/>',
-  trophy: '<path d="M6 2.6 18.3 2l-.6 5.2c3.9-1.7 4.8 2.9-.9 5.3-1 1.6-2.2 2.7-3.6 3.2l.3 2.8 3.3.4.3 2.6-10.5.3.2-2.8 3.5-.4.1-2.8C8.9 15.1 7.7 14 6.8 12.3 1.3 10.1 1.9 5.3 5.8 7.2zm-.1 6.7C4.6 8.3 4 9.2 6 10.4zm12 .2-.1 1.2c1.8-1.1 1.5-2.1.1-1.2z"/>',
   // The camera assist: a camera marked A, and struck through when off.
   auto: '<path class="line" d="M3.2 7.6 14.2 7.2l.3 9.8-11.3.2ZM14.6 10.9 20.8 8l-.2 8.4-5.8-2.8"/><path class="line" style="stroke-width:1.6" d="M6.5 14.5 8.8 9.6l2.3 4.9M7.4 12.9h2.8"/>',
   manual: '<path class="line" d="M3.2 7.6 14.2 7.2l.3 9.8-11.3.2ZM14.6 10.9 20.8 8l-.2 8.4-5.8-2.8M3 2.8l18 18.4"/><path class="line" style="stroke-width:1.6" d="M6.5 14.5 8.8 9.6l2.3 4.9M7.4 12.9h2.8"/>',
-  // Two people: Multiplayer.
-  people: '<circle cx="8.5" cy="7" r="3.6"/><circle cx="17" cy="8" r="3"/><path d="M1.5 20.5c.4-4.6 3.2-7.2 7-7.2s6.6 2.6 7 7.2zm14.8 0c-.1-2.4-.9-4.3-2.3-5.7.9-.5 1.9-.8 2.9-.8 3.3 0 5.4 2.2 5.8 6.5z"/>',
   // A gamepad: Controls.
   keys: '<path fill-rule="evenodd" d="M6.5 7.5h11c2.6 0 4.2 2 4.8 5.4l.7 4c.4 2.4-2.2 3.8-3.9 2.1l-2.6-2.5H7.5l-2.6 2.5C3.2 20.7.6 19.3 1 16.9l.7-4C2.3 9.5 3.9 7.5 6.5 7.5ZM5.6 11.4h1.7V9.7h1.6v1.7h1.7V13H8.9v1.7H7.3V13H5.6Zm11.1-1.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm2 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>',
   // A small radio, and the same struck through: the music on and off.

@@ -343,17 +343,15 @@ export function hud(blocks,water,north) {
   // On a touch screen keep the pointer and its distance off the controls
   // and the map: slide it up off the stick and buttons, down off the pause
   // button and the map, still pointing the same way. On any screen, keep
-  // it off the strip of controls while that shows, and off the count of
-  // who is playing (live.js).
+  // it off the strip of controls and the city button.
   const zone=Object.assign([],{at:-1e9})
   function clear() {
     const thumbs=tip.classList.contains('thumbs')
     const strip=controls?.querySelector('.play:not([hidden]) .cue:not([hidden])')
     const cue=strip && +getComputedStyle(strip).opacity>.05 ? strip.getBoundingClientRect() : null
-    const pill=document.querySelector('.ink-live.on .chip'),live=pill&&getComputedStyle(pill).visibility==='visible'?pill.getBoundingClientRect():null
     // The city's name and Course beside it, as one.
     const city=document.querySelector('.ink-city.on'),place=city&&getComputedStyle(city).visibility==='visible'?city.getBoundingClientRect():null
-    const near=[cue,live,place].filter(r=>r?.width)
+    const near=[cue,place].filter(r=>r?.width)
     if (!thumbs && !near.length) { if (shift) tip.style.setProperty('--dy','0px'); shift=0; return }
     // The controls move only on a resize or under a thumb: measure them
     // about once a second, leaving out a stick that follows the thumb.
@@ -435,8 +433,7 @@ export function hud(blocks,water,north) {
     text(range,ready && drop>20 ? '\u2193 '+drop+' 米' : Math.round(meters)+' 米')
   }
 
-  // `others`: the crowd, if there is one, for the map (minimap.js).
-  function draw(camera,run,others) {
+  function draw(camera,run) {
     root.hidden=false
     const {state,mark,elapsed,course,best,legs,splits,t,passed}=run
     const racing=timed(run)
@@ -460,7 +457,7 @@ export function hud(blocks,water,north) {
     const shows=mapped(run)
     map.canvas.hidden=!shows
     root.classList.toggle('mapped',shows)
-    if (shows) map.draw(run,camera,t,!run.roaming && (state==='ready' || state==='run'),others)
+    if (shows) map.draw(run,camera,t,!run.roaming && (state==='ready' || state==='run'))
     if (!racing) { guide(camera,state==='ready' ? course[mark] : null,run.motor,state==='ready'); return }
     const done=state==='done'
     text(leg,done ? (run.record?'刷新纪录':'完赛') : (legs.find(l=>l.end>=mark)||legs.at(-1)).name)

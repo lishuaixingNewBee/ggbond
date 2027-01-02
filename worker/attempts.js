@@ -5,7 +5,7 @@
 // so attempts join to their play session. There are no positions, inputs or
 // network addresses here, and no read endpoint.
 import {digest} from './activity.js'
-import {courses,courseOf} from './courses.js'
+import {courses} from './courses.js'
 import {lookIn} from '../src/game/look.js'
 import {trouble} from './trouble.js'
 
@@ -21,8 +21,7 @@ export const ends=['finish','restart','strayed','timeout','idle','hidden','lost'
 const keys=['version','attempt','session','player','revision','course','physics','input','assist','tier',
   'number','veteran','end','splits','elapsed_cs','breaks','missed']
 
-// `course`: the one the attempt names, a city's or a published one's
-// (courses.js), looked up by the caller.
+// Validate against the built-in course named by the attempt.
 export function valid(p,course=courses.get(p?.course)){
   if(!p||typeof p!=='object'||Array.isArray(p))return false
   const look=lookIn(p)
@@ -68,19 +67,13 @@ function reply(status){
   return new Response(null,{status,headers:{'Cache-Control':'no-store'}})
 }
 
-// `send` (tally.js), when given, takes the record to be written a few
-// seconds later with others. `play`: the database published courses are
-// read from, when it is not `db`; `remember`, to keep those found for a
-// little while (courses.js).
-export async function attempts(request,db,now=Date.now(),{send,play=db,remember=false}={}){
+export async function attempts(request,db,now=Date.now(),{send}={}){
   const size=Number(request.headers.get('Content-Length'))
   if(!db||request.method!=='POST'||request.headers.get('Origin')!==new URL(request.url).origin||
     request.headers.get('Content-Type')?.split(';')[0]!=='application/json'||
     !within(size,1024)||!size)return reply(404)
   const p=await request.json().catch(()=>null)
-  // A published course's attempts are kept as the cities' are, under its key.
-  const course=await courseOf(play,p?.course,remember?now:undefined).catch(()=>null)
-  if(!valid(p,course))return reply(400)
+  if(!valid(p))return reply(400)
   try{
     const [attempt,session,player]=await Promise.all([digest(p.attempt),digest(p.session),digest(p.player)])
     const last=p.splits.at(-1)||0,finished=p.end==='finish',look=lookIn(p)

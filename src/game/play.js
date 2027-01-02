@@ -106,7 +106,7 @@ export function play(ctx,look){
     u.paint.value=+state.paint
     routes.draw(camera,{paused:state.paused,hide})
     ctx.render(t,dt,motor.position,actor)
-    routes.painted(dt,ctx.canvas)
+    routes.painted(dt)
   }
 
   // The race starts from the summit: the clock starts on leaving the roof.

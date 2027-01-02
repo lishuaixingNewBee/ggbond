@@ -10,7 +10,7 @@ globalThis.localStorage={getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.se
 globalThis.__SITE__={origin:'https://example.com',title:'swing city'}
 const {encode,decode,fragment,linkCity,nameOf,MOST,RADIUS,SPACING,LONGEST,FEET}=await import('../src/game/courses/code.js')
 const {layout,crowding,CLEAR}=await import('../src/game/courses/layout.js')
-const {raceOf,floors,MARGIN}=await import('../src/game/courses/course.js')
+const {raceOf,MARGIN}=await import('../src/game/courses/course.js')
 const {flight,along,CRUISE,TOP,RISE,FALL}=await import('../src/game/courses/flight.js')
 const {marks}=await import('../src/game/courses/marks.js')
 const {inside,startOrb}=await import('../src/game/courses/start.js')
@@ -344,9 +344,6 @@ test('a link holds the start orb by the feet under its middle, so a start can be
     const ground=decode(encode({city:'sunset',start:{x:60,y:y+FEET,z:0},orbs:[{x:60,y:40,z:-24}]}))
     assert.equal(admit(ground,within,rules),null,'from '+y)
   }
-  // A published course's floors count from the start orb's edge.
-  const {fastest}=floors({start:{x:0,y:40,z:0},orbs:[{x:0,y:40,z:-232}]})
-  assert.equal(fastest[0],Math.floor(100*(232-2*RADIUS-2*MARGIN)/200))
 })
 
 test('the cities\' courses keep their start on the summit roof, the clock from the same moment',()=>{

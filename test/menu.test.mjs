@@ -180,7 +180,7 @@ test('the stub is on the pause card and the results alone',()=>{
   assert.doesNotMatch(main,/signup-loading|stub\(/)
   const card = read('src/game/courses/card.js')
   assert.doesNotMatch(card,/stub/)
-  for (const page of ['src/game/live.js','src/crowd/card.js','src/game/input/guide.js','src/game/input/outfits.js'])
+  for (const page of ['src/game/live.js','src/game/input/guide.js','src/game/input/outfits.js'])
     assert.doesNotMatch(read(page),/stubMarkup|stub\(/,page)
   // Only 'menu' and 'results' are sent: the two sources the list takes.
   for (const source of [panel,read('src/game/input/overlay.js')])

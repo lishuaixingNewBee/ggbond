@@ -2,7 +2,6 @@
 // so the race runs it as it runs theirs: the same spheres, the same pass
 // through them, the same clock, splits and best time kept in the browser.
 import { RADIUS, nameOf } from './code.js'
-import { topSpeed, pace } from '../routes/course.js'
 
 // How far outside an orb's painted edge a pass still counts, as the cities'.
 export const MARGIN = 3
@@ -30,15 +29,4 @@ export function raceOf(made,city,{label = '赛道',titled = true,named = null} =
     // Spheres are entered from any side: no way through to face.
     facing:()=>[0,1]
   }
-}
-
-// The Worker's floors for a finish of a published course, as the cities'
-// own are made (routes/course.js): no leg faster than the flat gap between
-// the edges a pass counts at, at their top speed, and no run faster than
-// their pace over all of them. They turn away only a run no one could fly.
-export function floors(made) {
-  const from = [made.start,...made.orbs].map(o=>({...o,r:RADIUS}))
-  const fastest = made.orbs.map((o,i)=>Math.floor(100*Math.max(0,
-    Math.hypot(o.x-from[i].x,o.z-from[i].z)-RADIUS-from[i].r-2*MARGIN)/topSpeed))
-  return {rings:made.orbs,fastest,fastestRun:Math.floor(fastest.reduce((a,b)=>a+b,0)*topSpeed/pace)}
 }
