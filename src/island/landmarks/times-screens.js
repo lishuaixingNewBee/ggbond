@@ -51,7 +51,7 @@ export const BANDS = {
 // The ticker's metres per sheet width.
 export const TICKER = 64
 
-// Made-up headlines in the sign painter's letters (A to Z, 3, 9, stops).
+// Made-up headlines in the sign painter's block letters.
 const NEWS = [
   'CITY SWINGS HIGH TONIGHT . RAIN CLEARS BY NINE . FERRY RUNS LATE . SKATES OUT ON THE POND . ',
   'NEW SHOW OPENS ON FORTY SEVENTH . BRIDGE LIGHTS UP AT NINE . WARM NIGHT AHEAD . HOLD ON TIGHT . '
